@@ -1,4 +1,4 @@
-import {Component, computed, input, model, signal} from '@angular/core';
+import {Component, computed, ElementRef, input, model, signal, viewChildren} from '@angular/core';
 import {WorkDay} from '../../../business/models/work-day';
 import {computeTotalDuration, toMinutes} from '../../utils/duration.utils';
 import {WorkWeek} from '../../../business/models/work-week';
@@ -53,5 +53,19 @@ export class WorkWeekTile {
   protected readonly weeklyDifference = computed(() =>
     this.weeklyDuration() - this.weeklyContract()
   );
+
+  private readonly workDayTiles = viewChildren(
+    'workDayTile',
+    { read: ElementRef<HTMLElement> }
+  );
+
+  protected scrollToToday(): void {
+    this.workDayTiles()
+      .find(tile => tile.nativeElement.classList.contains('today'))
+      ?.nativeElement.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+  }
 
 }

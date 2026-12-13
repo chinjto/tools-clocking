@@ -2,6 +2,13 @@
   <div class="week-period">
     <h2>Week {{ week().days[0].date | date:'w' }}</h2>
 
+    <button
+      type="button"
+      class="today-button"
+      (click)="scrollToToday()">
+      ↓ Today
+    </button>
+
     <span class="week-dates">
       {{ week().days[0].date | date:'d MMM' }}
       –
@@ -55,7 +62,7 @@
 
 <div class="week">
   @for (day of week().days; track day.date) {
-  <section class="day" [class.today]="day.date === today()">
+  <section #workDayTile class="day" [class.today]="day.date === today()">
     <header class="day-header">
       <h3>
         {{ day.date | date:'EEEE' }}
