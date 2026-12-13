@@ -119,3 +119,24 @@
     min-height: 44px;
   }
 }
+
+.day-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.duration-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cumulative {
+  color: var(--text-muted, #64748b);
+  font-size: 0.8rem;
+
+  strong {
+    font-weight: 600;
+  }
+}

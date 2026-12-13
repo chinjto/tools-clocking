@@ -27,6 +27,13 @@ export class WorkWeekTile {
   protected readonly weeklyProgressWidth = computed(() =>
     Math.min(100, Math.max(0, this.weeklyProgress()))
   );
+  protected readonly cumulativeDurations = computed(() => {
+    let total = 0;
+    return this.week().days.map(day => {
+      total += computeTotalDuration(day.slots);
+      return total;
+    });
+  });
 
   protected updateWorkDay(updatedDay: WorkDay): void {
     this.week.update(week => ({

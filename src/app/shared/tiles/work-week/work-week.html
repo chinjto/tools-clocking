@@ -69,6 +69,7 @@
     <tile-work-day
       [workDay]="day"
       (workDayChange)="updateWorkDay($event)"
+      [cumulativeDuration]="cumulativeDurations()[$index]"
     />
   </section>
   }
