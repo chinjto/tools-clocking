@@ -1,10 +1,11 @@
 import {Component, signal} from '@angular/core';
 import {WorkWeekTile} from './shared/tiles/work-week/work-week';
 import {WorkWeek} from './business/models/work-week';
+import {FooterSection} from './shared/sections/footer/footer';
 
 @Component({
   selector: 'app-root',
-  imports: [WorkWeekTile],
+  imports: [WorkWeekTile, FooterSection],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
