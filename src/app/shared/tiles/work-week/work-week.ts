@@ -19,7 +19,8 @@ export class WorkWeekTile {
   protected readonly days = computed(() => this.week().days);
   protected readonly weeklyContract = computed(() => toMinutes(this.week().weeklyContract));
 
-  protected readonly today = signal(new Date().toLocaleDateString('sv-SE'));
+  //protected readonly today = signal(new Date().toLocaleDateString('sv-SE'));
+  protected readonly today = signal('2026-12-10'); // MOCK
   protected readonly weeklyProgress = computed(() => {
     const contract = this.weeklyContract();
     return contract > 0 ? this.weeklyDuration() / contract * 100 : 0;
