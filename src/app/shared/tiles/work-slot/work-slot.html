@@ -1,0 +1,25 @@
+<div class="slot-times">
+  <input
+    type="time"
+    aria-label="Start time"
+    [ngModel]="slot().start"
+    [ngModelOptions]="{standalone: true}"
+    (ngModelChange)="updateStart($event)"
+  >
+
+  <span class="separator" aria-hidden="true">→</span>
+
+  <input
+    type="time"
+    aria-label="End time"
+    [ngModel]="slot().end"
+    [ngModelOptions]="{standalone: true}"
+    (ngModelChange)="updateEnd($event)"
+  >
+</div>
+
+@if (duration() !== null) {
+<span class="slot-duration">
+    {{ duration() | duration }}
+  </span>
+}

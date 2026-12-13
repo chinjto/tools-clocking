@@ -1,0 +1,75 @@
+<header class="week-header">
+  <div class="week-period">
+    <h2>Week {{ week().days[0].date | date:'w' }}</h2>
+
+    <span class="week-dates">
+      {{ week().days[0].date | date:'d MMM' }}
+      –
+      {{ week().days[6].date | date:'d MMM yyyy' }}
+    </span>
+  </div>
+
+  <div class="week-summary">
+    <div class="metric">
+      <span class="metric-label">Worked</span>
+      <strong>{{ weeklyDuration() | duration }}</strong>
+    </div>
+
+    <div class="metric">
+      <span class="metric-label">Contract</span>
+      <strong>{{ weeklyContract() | duration }}</strong>
+    </div>
+
+    <div class="metric">
+      <span class="metric-label">Balance</span>
+      <strong
+        [class.positive]="weeklyDifference() > 0"
+        [class.negative]="weeklyDifference() < 0"
+      >
+        {{ weeklyDifference() | duration:true }}
+      </strong>
+    </div>
+    <div class="week-progress">
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Weekly contract completion"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="weeklyProgressWidth()"
+        [attr.aria-valuetext]="(weeklyProgress() | number:'1.0-0') + '%'"
+      >
+        <div
+          class="progress-fill"
+          [class.completed]="weeklyProgress() >= 100"
+          [style.width.%]="weeklyProgressWidth()"
+        ></div>
+      </div>
+
+      <span class="progress-value">
+        {{ weeklyProgress() | number:'1.0-0' }}%
+      </span>
+    </div>
+  </div>
+</header>
+
+<div class="week">
+  @for (day of week().days; track day.date) {
+  <section class="day" [class.today]="day.date === today()">
+    <header class="day-header">
+      <h3>
+        {{ day.date | date:'EEEE' }}
+        @if (day.date === today()) {
+        <span class="today-badge">Today</span>
+        }
+      </h3>
+      <span>{{ day.date | date:'dd/MM' }}</span>
+    </header>
+
+    <tile-work-day
+      [workDay]="day"
+      (workDayChange)="updateWorkDay($event)"
+    />
+  </section>
+  }
+</div>

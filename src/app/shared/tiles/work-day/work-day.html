@@ -1,0 +1,34 @@
+<div class="slots">
+  @for (slot of slots(); track slot.uuid) {
+  <div class="slot">
+    <tile-work-slot
+      [slot]="slot"
+      (slotChange)="updateSlot($event)"
+    />
+
+    <button
+      class="remove-slot"
+      type="button"
+      aria-label="Remove slot"
+      (click)="removeSlot(slot.uuid)"
+    >
+      ×
+    </button>
+  </div>
+  } @empty {
+  <p class="empty-state">No work slots</p>
+  }
+</div>
+
+<button
+  class="add-slot"
+  type="button"
+  (click)="addSlot()"
+>
+  + Add slot
+</button>
+
+<footer class="day-summary">
+  <span>Daily duration</span>
+  <strong>{{ totalDuration() | duration }}</strong>
+</footer>
