@@ -1,8 +1,13 @@
 # Changelog
 
+## v0.7.0
+
+- feat(settings): Add configurable clocking rounding
+
 ## v0.6.0
 
 - feat(clocking): Add quick clocking
+- chore(changelog): Publish v0.6.0
 
 ## v0.5.0
 
