@@ -39,7 +39,7 @@ export class WorkWeekService {
 
   private createEmptyWeek(date: Date): WorkWeek {
     return {
-      weeklyContract: '30:00',
+      weeklyContract: this.settingsService.settings().weeklyWorkingMinutes,
       days: Array.from({length: 7}, (_, index) => ({
         date: formatDate(addDays(date, index)),
         slots: []
@@ -179,7 +179,7 @@ export class WorkWeekService {
   /** MOCK **/
   private mockPreviousWeek(): WorkWeek {
     return {
-      weeklyContract: "30:00",
+      weeklyContract: 30 * 60,
       days: [
         {
           date: "2026-12-07",
@@ -331,7 +331,7 @@ export class WorkWeekService {
   /** MOCK **/
   private mockCurrentWeek(): WorkWeek {
     return {
-      weeklyContract: "30:00",
+      weeklyContract: 30 * 60,
       days: [
         {
           date: "2026-12-14",

@@ -2,6 +2,47 @@
   <h2 id="settings-title">Settings</h2>
 
   <div class="settings-field">
+    <label>Default weekly working hours</label>
+
+    <div class="duration-input">
+      <div>
+        <input
+          #hours
+          type="number"
+          min="0"
+          max="168"
+          step="1"
+          aria-label="Weekly working hours"
+          [value]="weeklyWorkingHours()"
+          (change)="updateWeeklyWorkingHours(hours.valueAsNumber);
+                  hours.value = weeklyWorkingHours().toString()"
+        />
+        <span>h</span>
+      </div>
+
+      <div>
+        <input
+          #minutes
+          type="number"
+          min="0"
+          max="59"
+          step="1"
+          aria-label="Weekly working minutes"
+          [value]="weeklyWorkingMinutes()"
+          (change)="updateWeeklyWorkingMinutes(minutes.valueAsNumber);
+                  minutes.value = weeklyWorkingMinutes().toString()"
+        />
+        <span>min</span>
+      </div>
+    </div>
+
+    <small>
+      Default contractual duration for new weeks.
+      Existing weekly contracts can be edited in planning mode.
+    </small>
+  </div>
+
+  <div class="settings-field">
     <label for="clocking-rounding">
       Clocking rounding
     </label>
