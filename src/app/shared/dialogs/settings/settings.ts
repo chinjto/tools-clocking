@@ -2,7 +2,8 @@ import {
   Component, computed, ElementRef, inject, viewChild
 } from '@angular/core';
 import {SettingsService} from '../../../business/services/settings';
-import {ClockingRounding} from '../../../business/models/settings';
+import {ClockingRounding, Settings} from '../../../business/models/settings';
+import {DataManagementService} from '../../../business/services/data-management';
 
 @Component({
   selector: 'dialog-settings',
@@ -12,6 +13,7 @@ import {ClockingRounding} from '../../../business/models/settings';
 export class SettingsDialog {
 
   private readonly settingsService = inject(SettingsService);
+  private readonly dataManagementService = inject(DataManagementService);
 
   private readonly dialog =
     viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
@@ -71,6 +73,10 @@ export class SettingsDialog {
     }
 
     this.settingsService.updateWeeklyWorkingMinutes(duration);
+  }
+
+  protected exportData(): void {
+    this.dataManagementService.exportData();
   }
 
 }

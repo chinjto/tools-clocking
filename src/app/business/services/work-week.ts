@@ -179,4 +179,8 @@ export class WorkWeekService {
     return week;
   }
 
+  public getWeeks(): WorkWeek[] {
+    return Array.from(this.weeks().values());
+  }
+
 }
