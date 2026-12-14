@@ -1,4 +1,4 @@
-import {Component, computed, ElementRef, input, model, signal, viewChildren} from '@angular/core';
+import {Component, computed, ElementRef, input, model, output, signal, viewChildren} from '@angular/core';
 import {WorkDay} from '../../../business/models/work-day';
 import {computeProjectedDuration, computeTotalDuration, toMinutes} from '../../utils/duration.utils';
 import {WorkWeek} from '../../../business/models/work-week';
@@ -15,12 +15,14 @@ import {DurationPipe} from '../../pipes/duration-pipe';
 export class WorkWeekTile {
 
   readonly week = model.required<WorkWeek>();
+  readonly previousWeek = output<void>();
+  readonly nextWeek = output<void>();
+  readonly currentWeek = output<void>();
 
   protected readonly days = computed(() => this.week().days);
   protected readonly weeklyContract = computed(() => toMinutes(this.week().weeklyContract));
 
-  //protected readonly today = signal(new Date().toLocaleDateString('sv-SE'));
-  protected readonly today = signal('2026-12-10'); // MOCK
+  protected readonly today = signal(new Date().toLocaleDateString('sv-SE'));
   protected readonly weeklyProgress = computed(() => {
     const contract = this.weeklyContract();
     return contract > 0 ? this.weeklyDuration() / contract * 100 : 0;
@@ -123,5 +125,9 @@ export class WorkWeekTile {
       block: 'center'
     });
   }
+
+  protected readonly isCurrentWeek = computed(() =>
+    this.days().some(day => day.date === this.today())
+  );
 
 }

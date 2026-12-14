@@ -1,7 +1,9 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component, computed, inject, signal} from '@angular/core';
 import {WorkWeekTile} from './shared/tiles/work-week/work-week';
 import {WorkWeekService} from './business/services/work-week';
 import {FooterSection} from './shared/sections/footer/footer';
+import {addDays, getWeekStart} from './shared/utils/date.utils';
+import {WorkWeek} from './business/models/work-week';
 
 @Component({
   selector: 'app-root',
@@ -15,8 +17,28 @@ export class App {
 
   private readonly workWeekService = inject(WorkWeekService);
 
-  protected readonly week = signal(
-    this.workWeekService.getCurrentWeek()
+  protected readonly selectedWeekStart = signal(
+    getWeekStart(new Date())
   );
+
+  protected readonly week = computed(() =>
+    this.workWeekService.getWeek(this.selectedWeekStart())
+  );
+
+  protected previousWeek(): void {
+    this.selectedWeekStart.update(date => addDays(date, -7));
+  }
+
+  protected nextWeek(): void {
+    this.selectedWeekStart.update(date => addDays(date, 7));
+  }
+
+  protected goToCurrentWeek(): void {
+    this.selectedWeekStart.set(getWeekStart(new Date()));
+  }
+
+  protected updateWeek(week: WorkWeek): void {
+    this.workWeekService.updateWeek(week);
+  }
 
 }

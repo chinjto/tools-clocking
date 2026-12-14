@@ -26,8 +26,10 @@ export class WorkDayTile {
         ...day.slots,
         {
           uuid: crypto.randomUUID(),
-          start: '',
-          end: ''
+          actual: {
+            start: '',
+            end: ''
+          }
         }
       ]
     }));
