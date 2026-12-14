@@ -5,10 +5,11 @@ import {FooterSection} from './shared/sections/footer/footer';
 import {addDays, getWeekStart} from './shared/utils/date.utils';
 import {WorkWeek} from './business/models/work-week';
 import {CopyPlanningDialog} from './shared/dialogs/copy-planning/copy-planning';
+import {SettingsDialog} from './shared/dialogs/settings/settings';
 
 @Component({
   selector: 'app-root',
-  imports: [WorkWeekTile, FooterSection, CopyPlanningDialog],
+  imports: [WorkWeekTile, FooterSection, CopyPlanningDialog, SettingsDialog],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
