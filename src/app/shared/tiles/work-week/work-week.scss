@@ -210,7 +210,12 @@ tile-work-day {
   margin-top: var(--spacing-md);
   padding-top: var(--spacing-md);
 
-  border-top: 1px solid var(--color-border);
+}
+
+@media (width < 1024px) {
+  .week-projection {
+    border-top: 1px solid var(--color-border);
+  }
 }
 
 @media (min-width: 1024px) {
@@ -225,7 +230,6 @@ tile-work-day {
     margin-top: 0;
     padding-top: 0;
 
-    border-top: none;
     border-left: 1px solid var(--color-border);
   }
 }
