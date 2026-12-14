@@ -7,7 +7,7 @@ import {ClockingRounding, Settings} from '../models/settings';
 export class SettingsService {
 
   private readonly state = signal<Settings>({
-    weeklyWorkingMinutes: 30 * 60,
+    weeklyWorkingMinutes: 35 * 60,
     //clockingRounding: 'none'
     clockingRounding: 'nearest-quarter'
   });
@@ -22,6 +22,13 @@ export class SettingsService {
     this.state.update(settings => ({
       ...settings,
       clockingRounding: rounding
+    }));
+  }
+
+  updateWeeklyWorkingMinutes(minutes: number): void {
+    this.state.update(settings => ({
+      ...settings,
+      weeklyWorkingMinutes: minutes
     }));
   }
 

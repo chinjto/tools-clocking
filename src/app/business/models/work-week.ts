@@ -1,6 +1,6 @@
 import {WorkDay} from './work-day';
 
 export interface WorkWeek {
-  weeklyContract: string; // hh:mm
+  weeklyContract: number;
   days: WorkDay[];
 }

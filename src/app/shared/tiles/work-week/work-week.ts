@@ -1,9 +1,9 @@
 import {Component, computed, ElementRef, input, model, output, signal, viewChildren} from '@angular/core';
 import {WorkDay} from '../../../business/models/work-day';
-import {computeProjectedDuration, computeTotalDuration, toMinutes} from '../../utils/duration.utils';
+import {computeProjectedDuration, computeTotalDuration} from '../../utils/duration.utils';
 import {WorkWeek} from '../../../business/models/work-week';
 import {WorkDayTile} from '../work-day/work-day';
-import {DatePipe, DecimalPipe} from '@angular/common';
+import {DatePipe} from '@angular/common';
 import {DurationPipe} from '../../pipes/duration-pipe';
 
 @Component({
@@ -20,18 +20,16 @@ export class WorkWeekTile {
   readonly currentWeek = output<void>();
   readonly planningMode = input<boolean>(false);
   readonly copyPlanning = output<void>();
-
   protected readonly days = computed(() => this.week().days);
-  protected readonly weeklyContract = computed(() => toMinutes(this.week().weeklyContract));
-
+  protected readonly weeklyContract = computed(() => this.week().weeklyContract);
+  protected readonly contractHours = computed(() => Math.floor(this.weeklyContract() / 60));
+  protected readonly contractMinutes = computed(() => this.weeklyContract() % 60);
   protected readonly today = signal(new Date().toLocaleDateString('sv-SE'));
   protected readonly weeklyProgress = computed(() => {
     const contract = this.weeklyContract();
     return contract > 0 ? this.weeklyDuration() / contract * 100 : 0;
   });
-  protected readonly weeklyProgressWidth = computed(() =>
-    Math.min(100, Math.max(0, this.weeklyProgress()))
-  );
+  protected readonly weeklyProgressWidth = computed(() => Math.min(100, Math.max(0, this.weeklyProgress())));
   protected readonly cumulativeDurations = computed(() => {
     let total = 0;
     return this.week().days.map(day => {
@@ -41,15 +39,12 @@ export class WorkWeekTile {
       return total;
     });
   });
-
   protected readonly cumulativeScheduledDurations = computed(() => {
     let total = 0;
-
     return this.days().map(day => {
       total += computeTotalDuration(
         day.slots.flatMap(slot => slot.scheduled)
       );
-
       return total;
     });
   });
@@ -131,5 +126,34 @@ export class WorkWeekTile {
   protected readonly isCurrentWeek = computed(() =>
     this.days().some(day => day.date === this.today())
   );
+
+  protected updateContractHours(hours: number): void {
+    if (!Number.isInteger(hours) || hours < 0 || hours > 168) {
+      return;
+    }
+
+    this.updateContractDuration(hours, this.contractMinutes());
+  }
+
+  protected updateContractMinutes(minutes: number): void {
+    if (!Number.isInteger(minutes) || minutes < 0 || minutes > 59) {
+      return;
+    }
+
+    this.updateContractDuration(this.contractHours(), minutes);
+  }
+
+  private updateContractDuration(hours: number, minutes: number): void {
+    const duration = hours * 60 + minutes;
+
+    if (!this.planningMode() || duration > 168 * 60) {
+      return;
+    }
+
+    this.week.update(week => ({
+      ...week,
+      weeklyContract: duration
+    }));
+  }
 
 }
