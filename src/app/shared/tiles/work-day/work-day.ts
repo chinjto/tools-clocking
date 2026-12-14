@@ -16,6 +16,7 @@ export class WorkDayTile {
   readonly workDay = model.required<WorkDay>();
   readonly cumulativeDuration = input.required<number>();
   readonly cumulativeScheduledDuration = input.required<number>();
+  readonly planningMode = input<boolean>(false);
 
   protected readonly slots = computed(() => this.workDay().slots);
 

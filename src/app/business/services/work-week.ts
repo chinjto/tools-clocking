@@ -1,13 +1,14 @@
-import { Injectable } from '@angular/core';
+import {Injectable, signal} from '@angular/core';
 import {WorkWeek} from '../models/work-week';
 import {addDays, formatDate, getWeekStart} from '../../shared/utils/date.utils';
+import {WorkSlot} from '../models/work-slot';
 
 @Injectable({
   providedIn: 'root'
 })
 export class WorkWeekService {
 
-  private readonly weeks = new Map<string, WorkWeek>();
+  private readonly weeks = signal(new Map<string, WorkWeek>());
 
   getCurrentWeek(): WorkWeek {
     return this.getWeek(new Date());
@@ -17,14 +18,7 @@ export class WorkWeekService {
     const weekStart = getWeekStart(date);
     const key = formatDate(weekStart);
 
-    let week = this.weeks.get(key);
-
-    if (!week) {
-      week = this.createWeek(weekStart);
-      this.weeks.set(key, week);
-    }
-
-    return week;
+    return this.weeks().get(key) ?? this.createWeek(weekStart);
   }
 
   private createWeek(date: Date): WorkWeek {
@@ -50,7 +44,50 @@ export class WorkWeekService {
   }
 
   updateWeek(week: WorkWeek): void {
-    this.weeks.set(week.days[0].date, week);
+    this.weeks.update(weeks => {
+      const updatedWeeks = new Map(weeks);
+      updatedWeeks.set(week.days[0].date, week);
+      return updatedWeeks;
+    });
+  }
+
+  copyPlanning(source: WorkWeek, target: WorkWeek): WorkWeek {
+    return {
+      ...target,
+      days: target.days.map((day, index) => {
+        const scheduledSlots = source.days[index].slots
+          .filter(slot => slot.scheduled?.start || slot.scheduled?.end)
+          .map(slot => ({...slot.scheduled!}));
+
+        const slots: WorkSlot[] = [];
+
+        const slotCount = Math.max(
+          scheduledSlots.length,
+          day.slots.length
+        );
+
+        for (let i = 0; i < slotCount; i++) {
+          const existingSlot = day.slots[i];
+          const scheduled = scheduledSlots[i];
+          const actual = existingSlot?.actual;
+
+          if (!scheduled && !actual?.start && !actual?.end) {
+            continue;
+          }
+
+          slots.push({
+            uuid: existingSlot?.uuid ?? crypto.randomUUID(),
+            scheduled,
+            actual
+          });
+        }
+
+        return {
+          ...day,
+          slots
+        };
+      })
+    };
   }
 
   /** MOCK **/

@@ -1,4 +1,4 @@
-import {Component, computed, model} from '@angular/core';
+import {Component, computed, input, model} from '@angular/core';
 import {DurationPipe} from '../../pipes/duration-pipe';
 import {FormsModule} from '@angular/forms';
 import {WorkSlot} from '../../../business/models/work-slot';
@@ -13,6 +13,7 @@ import {computeDuration} from '../../utils/duration.utils';
 export class WorkSlotTile {
 
   readonly slot = model.required<WorkSlot>();
+  readonly planningMode = input<boolean>(false);
 
   protected readonly actualDuration = computed(() =>
     computeDuration(this.slot().actual)
@@ -22,20 +23,24 @@ export class WorkSlotTile {
   );
 
   protected updateStart(start: string): void {
+    const key = this.planningMode() ? 'scheduled' : 'actual';
+
     this.slot.update(slot => ({
       ...slot,
-      actual: {
+      [key]: {
         start,
-        end: slot.actual?.end ?? ''
+        end: slot[key]?.end ?? ''
       }
     }));
   }
 
   protected updateEnd(end: string): void {
+    const key = this.planningMode() ? 'scheduled' : 'actual';
+
     this.slot.update(slot => ({
       ...slot,
-      actual: {
-        start: slot.actual?.start ?? '',
+      [key]: {
+        start: slot[key]?.start ?? '',
         end
       }
     }));

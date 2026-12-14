@@ -41,6 +41,14 @@
       ↩ Current week
     </button>
     }
+    @if (planningMode()) {
+    <button
+      type="button"
+      class="copy-planning-button"
+      (click)="copyPlanning.emit()">
+      Copy planning from…
+    </button>
+    }
   </div>
 
   <div class="week-summary">
@@ -128,6 +136,7 @@
       (workDayChange)="updateWorkDay($event)"
       [cumulativeDuration]="cumulativeDurations()[$index]"
       [cumulativeScheduledDuration]="cumulativeScheduledDurations()[$index]"
+      [planningMode]="planningMode()"
     />
   </section>
   }
