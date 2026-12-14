@@ -52,13 +52,21 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: var(--spacing-sm);
+  row-gap: var(--spacing-xs);
 
-  h2 {
+  .week-navigation {
     grid-column: 1;
     grid-row: 1;
 
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  h2 {
     font-size: 1.5rem;
     font-weight: 700;
+    white-space: nowrap;
   }
 
   .week-dates {
@@ -69,7 +77,8 @@
     font-size: 0.875rem;
   }
 
-  .today-button {
+  .today-button,
+  .current-week-button {
     grid-column: 2;
     grid-row: 1 / 3;
   }
@@ -368,5 +377,62 @@ tile-work-day {
 @media (max-width: 767px) {
   .today-button {
     display: inline-flex;
+  }
+  .current-week-button {
+    align-self: flex-start;
+  }
+}
+
+.week-nav-button,
+.current-week-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+.week-nav-button {
+  width: 36px;
+  height: 36px;
+  font-size: 1.5rem;
+}
+
+.current-week-button {
+  padding: 8px 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .week-period {
+    grid-template-columns: auto auto;
+
+    .current-week-button {
+      grid-row: 1;
+      align-self: center;
+      justify-self: start;
+
+      margin-left: var(--spacing-sm);
+      padding: 0;
+
+      border: none;
+      background: transparent;
+
+      &:hover {
+        background: transparent;
+        text-decoration: underline;
+      }
+    }
   }
 }
