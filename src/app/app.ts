@@ -4,10 +4,11 @@ import {WorkWeekService} from './business/services/work-week';
 import {FooterSection} from './shared/sections/footer/footer';
 import {addDays, getWeekStart} from './shared/utils/date.utils';
 import {WorkWeek} from './business/models/work-week';
+import {CopyPlanningDialog} from './shared/dialogs/copy-planning/copy-planning';
 
 @Component({
   selector: 'app-root',
-  imports: [WorkWeekTile, FooterSection],
+  imports: [WorkWeekTile, FooterSection, CopyPlanningDialog],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -16,6 +17,12 @@ export class App {
   protected title = 'clocking';
 
   private readonly workWeekService = inject(WorkWeekService);
+
+  protected readonly planningMode = signal(false);
+
+  protected togglePlanningMode(): void {
+    this.planningMode.update(value => !value);
+  }
 
   protected readonly selectedWeekStart = signal(
     getWeekStart(new Date())
@@ -39,6 +46,12 @@ export class App {
 
   protected updateWeek(week: WorkWeek): void {
     this.workWeekService.updateWeek(week);
+  }
+
+  protected copyPlanning(source: WorkWeek): void {
+    this.updateWeek(
+      this.workWeekService.copyPlanning(source, this.week())
+    );
   }
 
 }

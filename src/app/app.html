@@ -1,6 +1,14 @@
 <header class="app-header">
   <h1>Clocking</h1>
-  <span class="branding">by Takoya.dev</span>
+  <button
+    type="button"
+    class="planning-button"
+    [class.active]="planningMode()"
+    [attr.aria-pressed]="planningMode()"
+    (click)="togglePlanningMode()"
+  >
+    {{ planningMode() ? 'Done' : 'Edit planning' }}
+  </button>
 </header>
 
 <main>
@@ -10,7 +18,14 @@
     (previousWeek)="previousWeek()"
     (nextWeek)="nextWeek()"
     (currentWeek)="goToCurrentWeek()"
+    [planningMode]="planningMode()"
+    (copyPlanning)="copyPlanningDialog.open(selectedWeekStart())"
   />
 </main>
 
 <section-footer />
+
+<dialog-copy-planning
+  #copyPlanningDialog
+  (planningSelected)="copyPlanning($event)"
+/>

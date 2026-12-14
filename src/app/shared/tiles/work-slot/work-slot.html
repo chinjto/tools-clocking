@@ -1,12 +1,34 @@
-@if (slot().scheduled; as scheduled) {
+@if (planningMode() || slot().scheduled) {
 <div class="scheduled-slot">
   <span class="slot-label">Scheduled</span>
 
-  <div class="scheduled-times">
-    <span>{{ scheduled.start }}</span>
-    <span class="scheduled-separator">→</span>
-    <span>{{ scheduled.end }}</span>
+  @if (planningMode()) {
+  <div class="slot-times">
+    <input
+      type="time"
+      aria-label="Scheduled start time"
+      [ngModel]="slot().scheduled?.start"
+      [ngModelOptions]="{standalone: true}"
+      (ngModelChange)="updateStart($event)"
+    >
+
+    <span class="separator" aria-hidden="true">→</span>
+
+    <input
+      type="time"
+      aria-label="Scheduled end time"
+      [ngModel]="slot().scheduled?.end"
+      [ngModelOptions]="{standalone: true}"
+      (ngModelChange)="updateEnd($event)"
+    >
   </div>
+  } @else {
+  <div class="scheduled-times">
+    <span>{{ slot().scheduled?.start }}</span>
+    <span class="scheduled-separator">→</span>
+    <span>{{ slot().scheduled?.end }}</span>
+  </div>
+  }
 
   @if (scheduledDuration() !== null) {
   <span class="slot-duration">
@@ -19,6 +41,13 @@
 <div class="actual-slot">
   <span class="slot-label">Actual</span>
 
+  @if (planningMode()) {
+  <div class="scheduled-times">
+    <span>{{ slot().actual?.start || '--:--' }}</span>
+    <span class="scheduled-separator">→</span>
+    <span>{{ slot().actual?.end || '--:--' }}</span>
+  </div>
+  } @else {
   <div class="slot-times">
     <input
       type="time"
@@ -38,6 +67,7 @@
       (ngModelChange)="updateEnd($event)"
     >
   </div>
+  }
 
   @if (actualDuration() !== null) {
   <span class="slot-duration">

@@ -1,8 +1,14 @@
 # Changelog
 
+## v0.5.0
+
+- feat(planning): Add weekly planning edition
+- feat(planning): Add planning copy between weeks
+
 ## v0.4.0
 
 - feat(week): Add multi-week navigation
+- chore(changelog): Publish v0.4.0
 
 ## v0.3.0
 

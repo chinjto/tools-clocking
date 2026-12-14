@@ -18,6 +18,8 @@ export class WorkWeekTile {
   readonly previousWeek = output<void>();
   readonly nextWeek = output<void>();
   readonly currentWeek = output<void>();
+  readonly planningMode = input<boolean>(false);
+  readonly copyPlanning = output<void>();
 
   protected readonly days = computed(() => this.week().days);
   protected readonly weeklyContract = computed(() => toMinutes(this.week().weeklyContract));
