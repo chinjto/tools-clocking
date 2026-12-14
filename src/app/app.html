@@ -4,7 +4,13 @@
 </header>
 
 <main>
-  <tile-work-week [week]="week()" />
+  <tile-work-week
+    [week]="week()"
+    (weekChange)="updateWeek($event)"
+    (previousWeek)="previousWeek()"
+    (nextWeek)="nextWeek()"
+    (currentWeek)="goToCurrentWeek()"
+  />
 </main>
 
 <section-footer />

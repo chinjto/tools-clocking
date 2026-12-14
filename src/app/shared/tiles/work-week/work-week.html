@@ -1,19 +1,46 @@
 <header class="week-header">
   <div class="week-period">
-    <h2>Week {{ week().days[0].date | date:'w' }}</h2>
+    <div class="week-navigation">
+      <button
+        type="button"
+        class="week-nav-button"
+        aria-label="Previous week"
+        (click)="previousWeek.emit()">
+        ‹
+      </button>
 
+      <h2>Week {{ week().days[0].date | date:'w' }}</h2>
+
+      <button
+        type="button"
+        class="week-nav-button"
+        aria-label="Next week"
+        (click)="nextWeek.emit()">
+        ›
+      </button>
+    </div>
+
+    <span class="week-dates">
+    {{ week().days[0].date | date:'d MMM' }}
+    –
+    {{ week().days[6].date | date:'d MMM yyyy' }}
+  </span>
+
+    @if (isCurrentWeek()) {
     <button
       type="button"
       class="today-button"
       (click)="scrollToToday()">
       ↓ Today
     </button>
-
-    <span class="week-dates">
-      {{ week().days[0].date | date:'d MMM' }}
-      –
-      {{ week().days[6].date | date:'d MMM yyyy' }}
-    </span>
+    } @else {
+    <button
+      type="button"
+      class="current-week-button"
+      (click)="currentWeek.emit()">
+      ↩ Current week
+    </button>
+    }
   </div>
 
   <div class="week-summary">
