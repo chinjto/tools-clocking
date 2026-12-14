@@ -1,14 +1,28 @@
 <header class="app-header">
   <h1>Clocking</h1>
-  <button
-    type="button"
-    class="planning-button"
-    [class.active]="planningMode()"
-    [attr.aria-pressed]="planningMode()"
-    (click)="togglePlanningMode()"
-  >
-    {{ planningMode() ? 'Done' : 'Edit planning' }}
-  </button>
+
+  <div class="header-actions">
+    @if (!planningMode()) {
+    <button
+      type="button"
+      class="clock-button"
+      [class.clocked-in]="clockedIn()"
+      (click)="clock()"
+    >
+      {{ clockedIn() ? 'Clock out' : 'Clock in' }}
+    </button>
+    }
+
+    <button
+      type="button"
+      class="planning-button"
+      [class.active]="planningMode()"
+      [attr.aria-pressed]="planningMode()"
+      (click)="togglePlanningMode()"
+    >
+      {{ planningMode() ? 'Done' : 'Edit planning' }}
+    </button>
+  </div>
 </header>
 
 <main>
