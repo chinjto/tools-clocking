@@ -1,8 +1,15 @@
 # Changelog
 
+## v0.9.0
+
+- fix(ui): Fix projection border rendering with Dark Reader
+- feat(storage): Add local persistence for user settings
+- feat(storage): Persist work weeks in local storage
+
 ## v0.8.0
 
 - feat(settings): Add configurable weekly working hours
+- chore(changelog): Publish v0.8.0
 
 ## v0.7.0
 

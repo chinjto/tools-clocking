@@ -1,18 +1,32 @@
-import {Injectable, signal} from '@angular/core';
+import {effect, inject, Injectable, signal} from '@angular/core';
 import {ClockingRounding, Settings} from '../models/settings';
+import {StorageService} from './storage';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SettingsService {
 
-  private readonly state = signal<Settings>({
+  private readonly storage = inject(StorageService);
+  private readonly storageKey = 'settings';
+
+  private readonly defaultSettings: Settings = {
     weeklyWorkingMinutes: 35 * 60,
-    //clockingRounding: 'none'
-    clockingRounding: 'nearest-quarter'
+    clockingRounding: 'none'
+  };
+
+  private readonly state = signal<Settings>({
+    ...this.defaultSettings,
+    ...this.storage.get<Settings>(this.storageKey)
   });
 
   readonly settings = this.state.asReadonly();
+
+  constructor() {
+    effect(() => {
+      this.storage.set(this.storageKey, this.state());
+    });
+  }
 
   updateSettings(settings: Settings): void {
     this.state.set({...settings});
