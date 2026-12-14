@@ -1,9 +1,14 @@
 # Changelog
 
+## v0.4.0
+
+- feat(week): Add multi-week navigation
+
 ## v0.3.0
 
 - fix(env): Exclude env file
 - feat(deploy): Configure production hosting
+- chore(changelog): Publish v0.3.0
 
 ## v0.2.0
 
