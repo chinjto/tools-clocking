@@ -17,6 +17,12 @@ export class App {
 
   private readonly workWeekService = inject(WorkWeekService);
 
+  protected readonly planningMode = signal(false);
+
+  protected togglePlanningMode(): void {
+    this.planningMode.update(value => !value);
+  }
+
   protected readonly selectedWeekStart = signal(
     getWeekStart(new Date())
   );
