@@ -1,0 +1,36 @@
+<dialog #dialog aria-labelledby="settings-title">
+  <h2 id="settings-title">Settings</h2>
+
+  <div class="settings-field">
+    <label for="clocking-rounding">
+      Clocking rounding
+    </label>
+
+    <select
+      #rounding
+      id="clocking-rounding"
+      [value]="settings().clockingRounding"
+      (change)="updateClockingRounding($any(rounding.value))"
+    >
+      <option value="none">None</option>
+      <option value="nearest-quarter">
+        Nearest quarter hour
+      </option>
+    </select>
+
+    <small>
+      Applies to quick clocking only.
+      Manual entries remain unchanged.
+    </small>
+  </div>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="primary"
+      (click)="close()"
+    >
+      Done
+    </button>
+  </div>
+</dialog>

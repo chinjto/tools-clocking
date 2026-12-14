@@ -1,8 +1,10 @@
-import {Injectable, signal} from '@angular/core';
+import {inject, Injectable, signal} from '@angular/core';
 import {WorkWeek} from '../models/work-week';
 import {addDays, formatDate, getWeekStart} from '../../shared/utils/date.utils';
 import {WorkSlot} from '../models/work-slot';
 import {WorkDay} from '../models/work-day';
+import {SettingsService} from './settings';
+import {roundClockingDate} from '../../shared/utils/clocking.utils';
 
 @Injectable({
   providedIn: 'root'
@@ -10,6 +12,7 @@ import {WorkDay} from '../models/work-day';
 export class WorkWeekService {
 
   private readonly weeks = signal(new Map<string, WorkWeek>());
+  private readonly settingsService = inject(SettingsService);
 
   getCurrentWeek(): WorkWeek {
     return this.getWeek(new Date());
@@ -95,7 +98,11 @@ export class WorkWeekService {
     week: WorkWeek;
     slot: WorkSlot;
   } | undefined {
-    for (const dayDate of [date, addDays(date, -1)]) {
+    for (const dayDate of [
+      date,
+      addDays(date, -1),
+      addDays(date, 1)
+    ]) {
       const week = this.getWeek(dayDate);
 
       const day = week.days.find(
@@ -119,9 +126,14 @@ export class WorkWeekService {
   }
 
   clock(date: Date = new Date()): WorkWeek {
+    const roundedDate = roundClockingDate(
+      date,
+      this.settingsService.settings().clockingRounding
+    );
+
     const time = [
-      date.getHours(),
-      date.getMinutes()
+      roundedDate.getHours(),
+      roundedDate.getMinutes()
     ].map(value => String(value).padStart(2, '0')).join(':');
 
     const opened = this.getOpenedSlot(date);
@@ -134,10 +146,10 @@ export class WorkWeekService {
       return opened.week;
     }
 
-    const week = this.getWeek(date);
+    const week = this.getWeek(roundedDate);
 
     const day: WorkDay = week.days.find(
-      day => day.date === formatDate(date)
+      day => day.date === formatDate(roundedDate)
     )!;
 
     const availableSlot = day.slots.find(
