@@ -32,7 +32,9 @@ h2 {
     font-weight: 600;
   }
 
-  select {
+  select,
+  input {
+    box-sizing: border-box;
     width: 100%;
     padding: var(--spacing-sm) var(--spacing-md);
 
@@ -43,7 +45,6 @@ h2 {
     border-radius: var(--radius-sm);
 
     font: inherit;
-    cursor: pointer;
   }
 
   small {
@@ -51,6 +52,30 @@ h2 {
     font-size: 0.85rem;
     line-height: 1.5;
   }
+
+  .duration-input {
+    display: flex;
+    gap: var(--spacing-md);
+
+    > div {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+
+      gap: var(--spacing-sm);
+
+      input {
+        min-width: 0;
+      }
+
+      span {
+        color: var(--color-text-muted);
+        font-size: 0.85rem;
+      }
+    }
+  }
+
 }
 
 .actions {

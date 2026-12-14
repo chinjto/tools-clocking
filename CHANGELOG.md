@@ -1,8 +1,13 @@
 # Changelog
 
+## v0.8.0
+
+- feat(settings): Add configurable weekly working hours
+
 ## v0.7.0
 
 - feat(settings): Add configurable clocking rounding
+- chore(changelog): Publish v0.7.0
 
 ## v0.6.0
 
