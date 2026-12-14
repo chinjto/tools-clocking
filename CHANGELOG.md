@@ -1,9 +1,14 @@
 # Changelog
 
+## v0.6.0
+
+- feat(clocking): Add quick clocking
+
 ## v0.5.0
 
 - feat(planning): Add weekly planning edition
 - feat(planning): Add planning copy between weeks
+- chore(changelog): Publish v0.5.0
 
 ## v0.4.0
 
