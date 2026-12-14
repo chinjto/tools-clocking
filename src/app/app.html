@@ -19,7 +19,13 @@
     (nextWeek)="nextWeek()"
     (currentWeek)="goToCurrentWeek()"
     [planningMode]="planningMode()"
+    (copyPlanning)="copyPlanningDialog.open(selectedWeekStart())"
   />
 </main>
 
 <section-footer />
+
+<dialog-copy-planning
+  #copyPlanningDialog
+  (planningSelected)="copyPlanning($event)"
+/>

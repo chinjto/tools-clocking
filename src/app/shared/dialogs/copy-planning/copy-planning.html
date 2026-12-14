@@ -1,0 +1,76 @@
+<dialog #dialog aria-labelledby="copy-planning-title">
+  <h2 id="copy-planning-title">Copy planning from...</h2>
+
+  <p class="description">
+    Select the week you want to copy.
+  </p>
+
+  <div class="week-navigation">
+    <button
+      type="button"
+      aria-label="Previous week"
+      (click)="previousWeek()">
+      ‹
+    </button>
+
+    <div class="week-period">
+      <strong>
+        {{ sourceWeekStart() | date:'dd MMM' }}
+        –
+        {{ sourceWeekEnd() | date:'dd MMM yyyy' }}
+      </strong>
+
+      <span>
+        {{ scheduledDuration() | duration }} scheduled
+      </span>
+    </div>
+
+    <button
+      type="button"
+      aria-label="Next week"
+      (click)="nextWeek()">
+      ›
+    </button>
+  </div>
+
+  <div class="planning-preview">
+    @for (day of sourceWeek().days; track day.date) {
+    <div class="preview-day">
+      <strong>{{ day.date | date:'EEEE' }}</strong>
+
+      <div class="preview-slots">
+        @for (slot of day.slots; track slot.uuid) {
+        @if (slot.scheduled?.start || slot.scheduled?.end) {
+        <span>
+                {{ slot.scheduled?.start || '--:--' }}
+                →
+                {{ slot.scheduled?.end || '--:--' }}
+              </span>
+        }
+        }
+      </div>
+    </div>
+    }
+  </div>
+
+  <p class="warning">
+    The existing planning will be replaced.
+    Actual clocking times will be preserved.
+  </p>
+
+  <div class="actions">
+    <button
+      type="button"
+      (click)="cancel()">
+      Cancel
+    </button>
+
+    <button
+      type="button"
+      class="primary"
+      [disabled]="sameWeek()"
+      (click)="confirm()">
+      Copy planning
+    </button>
+  </div>
+</dialog>
