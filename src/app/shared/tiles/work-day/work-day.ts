@@ -1,4 +1,4 @@
-import {Component, computed, model} from '@angular/core';
+import {Component, computed, input, model} from '@angular/core';
 import {WorkSlot} from '../../../business/models/work-slot';
 import {computeTotalDuration} from '../../utils/duration.utils';
 import {DurationPipe} from '../../pipes/duration-pipe';
@@ -14,6 +14,8 @@ import {WorkDay} from '../../../business/models/work-day';
 export class WorkDayTile {
 
   readonly workDay = model.required<WorkDay>();
+  readonly cumulativeDuration = input.required<number>();
+  readonly cumulativeScheduledDuration = input.required<number>();
 
   protected readonly slots = computed(() => this.workDay().slots);
 
@@ -47,8 +49,12 @@ export class WorkDayTile {
     }));
   }
 
-  protected readonly totalDuration = computed(() =>
-    computeTotalDuration(this.slots())
+  protected readonly dailyDuration = computed(() =>
+    computeTotalDuration(this.slots().flatMap(slot => slot.actual))
+  );
+
+  protected readonly dailyScheduledDuration = computed(() =>
+    computeTotalDuration(this.slots().flatMap(slot => slot.scheduled))
   );
 
 }

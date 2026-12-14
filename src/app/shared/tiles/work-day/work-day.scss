@@ -119,3 +119,45 @@
     min-height: 44px;
   }
 }
+
+.day-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.duration-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+}
+
+.cumulative {
+  color: var(--text-muted, #64748b);
+  font-size: 0.8rem;
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.duration-values {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+
+  .separator {
+    color: var(--color-text-muted);
+    font-weight: 400;
+    opacity: 0.6;
+  }
+
+  .scheduled {
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+}

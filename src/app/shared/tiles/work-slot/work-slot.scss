@@ -6,6 +6,40 @@
   container-type: inline-size;
 }
 
+.scheduled-slot,
+.actual-slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.slot-label {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.scheduled-slot {
+  padding-bottom: var(--spacing-xs);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.scheduled-times {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scheduled-separator {
+  font-size: 0.75rem;
+}
+
 .slot-times {
   display: flex;
   flex-direction: column;
@@ -45,28 +79,7 @@ input[type='time'] {
   font-variant-numeric: tabular-nums;
 }
 
-@container (min-width: 220px) {
-  .slot-times {
-    flex-direction: row;
-  }
-
-  .separator {
-    display: inline;
-  }
-
-  input[type='time'] {
-    flex: 1;
-    width: 0;
-  }
-}
-
 @container (min-width: 200px) {
-  :host {
-    // Ne pas placer de règles ici :
-    // un conteneur ne peut pas se cibler
-    // via sa propre container query.
-  }
-
   .slot-times {
     flex-direction: row;
   }
