@@ -2,6 +2,7 @@ import {Injectable, signal} from '@angular/core';
 import {WorkWeek} from '../models/work-week';
 import {addDays, formatDate, getWeekStart} from '../../shared/utils/date.utils';
 import {WorkSlot} from '../models/work-slot';
+import {WorkDay} from '../models/work-day';
 
 @Injectable({
   providedIn: 'root'
@@ -88,6 +89,79 @@ export class WorkWeekService {
         };
       })
     };
+  }
+
+  private getOpenedSlot(date: Date): {
+    week: WorkWeek;
+    slot: WorkSlot;
+  } | undefined {
+    for (const dayDate of [date, addDays(date, -1)]) {
+      const week = this.getWeek(dayDate);
+
+      const day = week.days.find(
+        day => day.date === formatDate(dayDate)
+      );
+
+      const slot = day?.slots.find(
+        slot => slot.actual?.start && !slot.actual.end
+      );
+
+      if (slot) {
+        return {week, slot};
+      }
+    }
+
+    return undefined;
+  }
+
+  isClockedIn(date: Date = new Date()): boolean {
+    return !!this.getOpenedSlot(date);
+  }
+
+  clock(date: Date = new Date()): WorkWeek {
+    const time = [
+      date.getHours(),
+      date.getMinutes()
+    ].map(value => String(value).padStart(2, '0')).join(':');
+
+    const opened = this.getOpenedSlot(date);
+
+    if (opened) {
+      opened.slot.actual!.end = time;
+
+      this.updateWeek(opened.week);
+
+      return opened.week;
+    }
+
+    const week = this.getWeek(date);
+
+    const day: WorkDay = week.days.find(
+      day => day.date === formatDate(date)
+    )!;
+
+    const availableSlot = day.slots.find(
+      slot => !slot.actual?.start && !slot.actual?.end
+    );
+
+    if (availableSlot) {
+      availableSlot.actual = {
+        start: time,
+        end: ''
+      };
+    } else {
+      day.slots.push({
+        uuid: crypto.randomUUID(),
+        actual: {
+          start: time,
+          end: ''
+        }
+      });
+    }
+
+    this.updateWeek(week);
+
+    return week;
   }
 
   /** MOCK **/

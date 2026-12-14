@@ -42,6 +42,34 @@
       color: #fff;
     }
   }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .clock-button {
+    padding: 0.6rem 1rem;
+
+    border: 1px solid #15803d;
+    border-radius: 0.5rem;
+
+    background: #15803d;
+    color: #fff;
+
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    white-space: nowrap;
+
+    &.clocked-in {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+  }
 }
 
 main {
