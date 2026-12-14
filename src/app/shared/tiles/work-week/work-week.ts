@@ -1,6 +1,6 @@
 import {Component, computed, ElementRef, input, model, signal, viewChildren} from '@angular/core';
 import {WorkDay} from '../../../business/models/work-day';
-import {computeTotalDuration, toMinutes} from '../../utils/duration.utils';
+import {computeProjectedDuration, computeTotalDuration, toMinutes} from '../../utils/duration.utils';
 import {WorkWeek} from '../../../business/models/work-week';
 import {WorkDayTile} from '../work-day/work-day';
 import {DatePipe, DecimalPipe} from '@angular/common';
@@ -8,7 +8,7 @@ import {DurationPipe} from '../../pipes/duration-pipe';
 
 @Component({
   selector: 'tile-work-week',
-  imports: [WorkDayTile, DatePipe, DurationPipe, DecimalPipe],
+  imports: [WorkDayTile, DatePipe, DurationPipe],
   templateUrl: './work-week.html',
   styleUrl: './work-week.scss',
 })
@@ -31,7 +31,21 @@ export class WorkWeekTile {
   protected readonly cumulativeDurations = computed(() => {
     let total = 0;
     return this.week().days.map(day => {
-      total += computeTotalDuration(day.slots);
+      total += computeTotalDuration(
+        day.slots.flatMap(slot => slot.actual)
+      );
+      return total;
+    });
+  });
+
+  protected readonly cumulativeScheduledDurations = computed(() => {
+    let total = 0;
+
+    return this.days().map(day => {
+      total += computeTotalDuration(
+        day.slots.flatMap(slot => slot.scheduled)
+      );
+
       return total;
     });
   });
@@ -47,12 +61,53 @@ export class WorkWeekTile {
 
   protected readonly weeklyDuration = computed(() =>
     computeTotalDuration(
-      this.week().days.flatMap(day => day.slots)
+      this.week().days.flatMap(day => day.slots.flatMap(slot => slot.actual))
+    )
+  );
+
+  protected readonly weeklyScheduledDuration = computed(() =>
+    computeTotalDuration(
+      this.days().flatMap(day =>
+        day.slots.flatMap(slot => slot.scheduled)
+      )
+    )
+  );
+
+  protected readonly weeklyProjectedDuration = computed(() =>
+    this.days().reduce(
+      (total, day) =>
+        total + computeProjectedDuration(day.slots),
+      0
     )
   );
 
   protected readonly weeklyDifference = computed(() =>
     this.weeklyDuration() - this.weeklyContract()
+  );
+
+  protected readonly weeklyProjectedDifference = computed(() =>
+    this.weeklyProjectedDuration() - this.weeklyContract()
+  );
+
+  protected readonly progressScale = computed(() =>
+    Math.max(
+      1,
+      this.weeklyContract(),
+      this.weeklyDuration(),
+      this.weeklyProjectedDuration()
+    )
+  );
+
+  protected readonly actualProgressWidth = computed(() =>
+    this.weeklyDuration() / this.progressScale() * 100
+  );
+
+  protected readonly projectedProgressWidth = computed(() =>
+    this.weeklyProjectedDuration() / this.progressScale() * 100
+  );
+
+  protected readonly contractProgressPosition = computed(() =>
+    this.weeklyContract() / this.progressScale() * 100
   );
 
   private readonly workDayTiles = viewChildren(

@@ -25,13 +25,25 @@ export class WorkWeekService {
           slots: [
             {
               uuid: crypto.randomUUID(),
-              start: '11:45',
-              end: '14:00'
+              scheduled: {
+                start: '11:45',
+                end: '14:00'
+              },
+              actual: {
+                start: '11:45',
+                end: '14:00'
+              }
             },
             {
               uuid: crypto.randomUUID(),
-              start: '18:00',
-              end: '20:30'
+              scheduled: {
+                start: '18:00',
+                end: '20:30'
+              },
+              actual: {
+                start: '18:00',
+                end: '20:00'
+              }
             }
           ]
         },
@@ -40,13 +52,25 @@ export class WorkWeekService {
           slots: [
             {
               uuid: crypto.randomUUID(),
-              start: '10:30',
-              end: '14:00'
+              scheduled: {
+                start: '10:30',
+                end: '14:00'
+              },
+              actual: {
+                start: '10:30',
+                end: '14:00'
+              }
             },
             {
               uuid: crypto.randomUUID(),
-              start: '18:00',
-              end: '20:30'
+              scheduled: {
+                start: '18:00',
+                end: '20:30'
+              },
+              actual: {
+                start: '18:00',
+                end: '20:00'
+              }
             }
           ]
         },
@@ -55,13 +79,25 @@ export class WorkWeekService {
           slots: [
             {
               uuid: crypto.randomUUID(),
-              start: '11:45',
-              end: '14:00'
+              scheduled: {
+                start: '11:45',
+                end: '14:00'
+              },
+              actual: {
+                start: '11:45',
+                end: '14:00'
+              }
             },
             {
               uuid: crypto.randomUUID(),
-              start: '18:00',
-              end: '20:30'
+              scheduled: {
+                start: '18:00',
+                end: '20:30'
+              },
+              actual: {
+                start: '18:00',
+                end: '20:00'
+              }
             }
           ]
         },
@@ -70,13 +106,25 @@ export class WorkWeekService {
           slots: [
             {
               uuid: crypto.randomUUID(),
-              start: '10:30',
-              end: '14:00'
+              scheduled: {
+                start: '10:30',
+                end: '14:00'
+              },
+              actual: {
+                start: '10:30',
+                end: '14:00'
+              }
             },
             {
               uuid: crypto.randomUUID(),
-              start: '18:30',
-              end: '23:00'
+              scheduled: {
+                start: '18:30',
+                end: '22:30'
+              },
+              actual: {
+                start: '18:30',
+                end: ''
+              }
             }
           ]
         },
@@ -93,13 +141,17 @@ export class WorkWeekService {
           slots: [
             {
               uuid: crypto.randomUUID(),
-              start: '10:45',
-              end: '14:15'
+              scheduled: {
+                start: '10:45',
+                end: '14:15'
+              }
             },
             {
               uuid: crypto.randomUUID(),
-              start: '17:45',
-              end: '23:30'
+              scheduled: {
+                start: '17:45',
+                end: '23:00'
+              }
             }
           ]
         }

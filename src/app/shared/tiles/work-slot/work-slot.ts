@@ -14,14 +14,31 @@ export class WorkSlotTile {
 
   readonly slot = model.required<WorkSlot>();
 
-  protected readonly duration = computed(() => computeDuration(this.slot()));
+  protected readonly actualDuration = computed(() =>
+    computeDuration(this.slot().actual)
+  );
+  protected readonly scheduledDuration = computed(() =>
+    computeDuration(this.slot().scheduled)
+  );
 
   protected updateStart(start: string): void {
-    this.slot.update(slot => ({ ...slot, start }));
+    this.slot.update(slot => ({
+      ...slot,
+      actual: {
+        start,
+        end: slot.actual?.end ?? ''
+      }
+    }));
   }
 
   protected updateEnd(end: string): void {
-    this.slot.update(slot => ({ ...slot, end }));
+    this.slot.update(slot => ({
+      ...slot,
+      actual: {
+        start: slot.actual?.start ?? '',
+        end
+      }
+    }));
   }
 
 }

@@ -23,39 +23,62 @@
     </div>
 
     <div class="metric">
+      <span class="metric-label">Scheduled</span>
+      <strong>{{ weeklyScheduledDuration() | duration }}</strong>
+    </div>
+
+    <div class="metric">
       <span class="metric-label">Contract</span>
       <strong>{{ weeklyContract() | duration }}</strong>
     </div>
 
-    <div class="metric">
-      <span class="metric-label">Balance</span>
-      <strong
-        [class.positive]="weeklyDifference() > 0"
-        [class.negative]="weeklyDifference() < 0"
-      >
-        {{ weeklyDifference() | duration:true }}
-      </strong>
+    <div class="week-projection">
+      <div class="metric">
+        <span class="metric-label">Projected total</span>
+        <strong>{{ weeklyProjectedDuration() | duration }}</strong>
+      </div>
+
+      <div class="metric">
+        <span class="metric-label">Projected balance</span>
+        <strong
+          [class.positive]="weeklyProjectedDifference() > 0"
+          [class.negative]="weeklyProjectedDifference() < 0">
+          {{ weeklyProjectedDifference() | duration:true }}
+        </strong>
+      </div>
     </div>
+
     <div class="week-progress">
       <div
         class="progress-track"
-        role="progressbar"
-        aria-label="Weekly contract completion"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        [attr.aria-valuenow]="weeklyProgressWidth()"
-        [attr.aria-valuetext]="(weeklyProgress() | number:'1.0-0') + '%'"
-      >
-        <div
-          class="progress-fill"
-          [class.completed]="weeklyProgress() >= 100"
-          [style.width.%]="weeklyProgressWidth()"
-        ></div>
-      </div>
+        role="img"
+        [attr.aria-label]="
+        'Worked: ' + (weeklyDuration() | duration) +
+        ', Projected: ' + (weeklyProjectedDuration() | duration) +
+        ', Contract: ' + (weeklyContract() | duration)
+      ">
 
-      <span class="progress-value">
-        {{ weeklyProgress() | number:'1.0-0' }}%
-      </span>
+        <div
+          class="progress-projected"
+          [style.width.%]="projectedProgressWidth()">
+        </div>
+
+        <div
+          class="progress-actual"
+          [style.width.%]="actualProgressWidth()">
+        </div>
+
+        <div
+          class="progress-contract"
+          [style.left.%]="contractProgressPosition()">
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-legend">
+      <span class="legend-actual">Worked</span>
+      <span class="legend-projected">Remaining</span>
+      <span class="legend-contract">Contract</span>
     </div>
   </div>
 </header>
@@ -77,6 +100,7 @@
       [workDay]="day"
       (workDayChange)="updateWorkDay($event)"
       [cumulativeDuration]="cumulativeDurations()[$index]"
+      [cumulativeScheduledDuration]="cumulativeScheduledDurations()[$index]"
     />
   </section>
   }
