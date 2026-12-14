@@ -31,11 +31,25 @@
 <div class="day-footer">
   <div class="duration-row">
     <span>Daily duration</span>
-    <strong>{{ dailyDuration() | duration }}</strong>
+
+    <div class="duration-values">
+      <strong>{{ dailyDuration() | duration }}</strong>
+      <span class="separator">/</span>
+      <span class="scheduled">
+        {{ dailyScheduledDuration() | duration }}
+      </span>
+    </div>
   </div>
 
   <div class="duration-row cumulative">
     <span>Weekly cumulative</span>
-    <strong>{{ cumulativeDuration() | duration }}</strong>
+
+    <div class="duration-values">
+      <strong>{{ cumulativeDuration() | duration }}</strong>
+      <span class="separator">/</span>
+      <span class="scheduled">
+        {{ cumulativeScheduledDuration() | duration }}
+      </span>
+    </div>
   </div>
 </div>
