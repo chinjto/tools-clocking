@@ -29,6 +29,8 @@ describe('WorkWeekService', () => {
     const openedDay = openedWeek.days[0];
     const openedSlot = openedDay.slots[0];
 
+    expect(service.isClockedIn(clockIn)).toBeTrue();
+
     const completedWeek = service.clock(clockOut);
     const completedDay = completedWeek.days[0];
     const completedSlot = completedDay.slots[0];
@@ -49,6 +51,7 @@ describe('WorkWeekService', () => {
     expect(completedSlot.actual?.end).toBe('17:00');
     expect(actualDuration).toBe(480);
     expect(projectedDuration).toBe(480);
+    expect(service.isClockedIn(clockOut)).toBeFalse();
 
     TestBed.tick();
     const persistedWeeks = storage.get<[string, WorkWeek][]>('weeks');
