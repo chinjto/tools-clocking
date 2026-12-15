@@ -6,12 +6,14 @@ import {DataManagementService} from './data-management';
 import {SettingsService} from './settings';
 import {StorageService} from './storage';
 import {WorkWeekService} from './work-week';
+import {ReportingConfigurationService} from './reporting-configuration';
 
 describe('DataManagementService', () => {
   let service: DataManagementService;
   let settings: SettingsService;
   let storage: StorageService;
   let weeks: WorkWeekService;
+  let reporting: ReportingConfigurationService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -23,6 +25,7 @@ describe('DataManagementService', () => {
     service = TestBed.inject(DataManagementService);
     settings = TestBed.inject(SettingsService);
     weeks = TestBed.inject(WorkWeekService);
+    reporting = TestBed.inject(ReportingConfigurationService);
   });
 
   it('should be created', () => {
@@ -97,5 +100,42 @@ describe('DataManagementService', () => {
 
     expect(storage.get<boolean>('onboarding-acknowledged')).toBeTrue();
     expect(storage.get<boolean>('onboarding-required')).toBeTrue();
+  });
+
+  it('imports old backups and optional reporting configuration', () => {
+    reporting.updateMonthlyMode('2026-12', 'iso-weeks');
+
+    service.importData({
+      appVersion: APP_VERSION,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      settings: {
+        weeklyWorkingMinutes: 7 * 60,
+        clockingRounding: 'none'
+      },
+      weeks: []
+    }, 'replace');
+
+    expect(reporting.configuration().monthlyModeOverrides).toEqual({});
+
+    service.importData({
+      appVersion: APP_VERSION,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      settings: {
+        weeklyWorkingMinutes: 7 * 60,
+        clockingRounding: 'nearest-quarter'
+      },
+      reportingConfiguration: {
+        monthlyMode: 'overlap',
+        monthlyModeOverrides: {'2026-12': 'iso-weeks'},
+        workingDays: [1, 2, 3, 4, 5],
+        weekWorkingDayOverrides: {'2026-12-07': [1, 2, 3]}
+      },
+      weeks: []
+    }, 'replace');
+
+    expect(reporting.configuration().monthlyMode).toBe('overlap');
+    expect(reporting.configuration().monthlyModeOverrides['2026-12']).toBe('iso-weeks');
   });
 });

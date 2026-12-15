@@ -1,4 +1,5 @@
 import {SerializedData} from '../models/serialized-data';
+import {ReportingConfiguration} from '../models/reporting-configuration';
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object'
@@ -94,6 +95,39 @@ function isSettings(value: unknown): boolean {
     );
 }
 
+function isReportingConfiguration(value: unknown): boolean {
+  if (!isObject(value)) return false;
+
+  const modes = [
+    'calendar', 'calendar-month', 'iso-weeks', 'iso', 'overlap', 'four-five-four',
+    'four-four-five', 'five-four-four', '4-4-5', '4-5-4', '5-4-4'
+  ];
+  const validWorkingDays = (days: unknown): boolean =>
+    Array.isArray(days)
+    && days.length > 0
+    && days.every(day =>
+      typeof day === 'number'
+      && Number.isInteger(day)
+      && day >= 1
+      && day <= 5
+    );
+
+  if (
+    !modes.includes(value['monthlyMode'] as string)
+    || !isObject(value['monthlyModeOverrides'])
+    || !validWorkingDays(value['workingDays'])
+    || !isObject(value['weekWorkingDayOverrides'])
+  ) {
+    return false;
+  }
+
+  return Object.entries(value['monthlyModeOverrides']).every(([key, mode]) =>
+    /^\d{4}-\d{2}$/.test(key) && modes.includes(mode as string)
+  ) && Object.entries(value['weekWorkingDayOverrides']).every(([key, days]) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(key) && validWorkingDays(days)
+  );
+}
+
 export function isSerializedData(
   value: unknown
 ): value is SerializedData {
@@ -107,6 +141,10 @@ export function isSerializedData(
     || typeof value['exportedAt'] !== 'string'
     || Number.isNaN(Date.parse(value['exportedAt']))
     || !isSettings(value['settings'])
+    || (
+      value['reportingConfiguration'] !== undefined
+      && !isReportingConfiguration(value['reportingConfiguration'])
+    )
     || !Array.isArray(value['weeks'])
     || !value['weeks'].every(isWorkWeek)
   ) {

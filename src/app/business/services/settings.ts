@@ -2,6 +2,8 @@ import {effect, inject, Injectable, signal} from '@angular/core';
 import {ClockingRounding, Settings} from '../models/settings';
 import {StorageService} from './storage';
 import {DataManagementService} from './data-management';
+import {ReportingConfiguration, MonthlyMode} from '../models/reporting-configuration';
+import {ReportingConfigurationService} from './reporting-configuration';
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +12,7 @@ export class SettingsService {
 
   private readonly storageKey = 'settings';
   private readonly storage = inject(StorageService);
+  private readonly reporting = inject(ReportingConfigurationService);
 
   private readonly defaultSettings: Settings = {
     weeklyWorkingMinutes: 35 * 60,
@@ -45,6 +48,18 @@ export class SettingsService {
       ...settings,
       weeklyWorkingMinutes: minutes
     }));
+  }
+
+  updateReportingConfiguration(configuration: ReportingConfiguration): void {
+    this.reporting.updateConfiguration(configuration);
+  }
+
+  updateMonthlyMode(month: string, mode: MonthlyMode): void {
+    this.reporting.updateMonthlyMode(month, mode);
+  }
+
+  updateWeekWorkingDays(weekStart: string, workingDays: number[]): void {
+    this.reporting.updateWeekWorkingDays(weekStart, workingDays);
   }
 
   reset(): void {
