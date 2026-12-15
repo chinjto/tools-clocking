@@ -95,4 +95,10 @@ export class DataManagementService {
     this.workWeekService.replaceWeeks(importedWeeks);
   }
 
+  public resetData(): void {
+    this.storage.reset();
+    this.settingsService.reset();
+    this.workWeekService.reset();
+  }
+
 }

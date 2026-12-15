@@ -47,4 +47,10 @@ export class SettingsService {
     }));
   }
 
+  reset(): void {
+    const settings = {...this.defaultSettings};
+    this.state.set(settings);
+    this.storage.set(this.storageKey, settings);
+  }
+
 }

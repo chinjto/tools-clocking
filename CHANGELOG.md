@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.2.0
+
+- Merge tag 'v1.1.2'
+- Initial plan
+- feat(data): Add secure local data reset
+- chore(branch): Reconcile secure reset history
+- Initial plan
+- Merge remote-tracking branch 'origin/develop' into copilot/introduce-first-use-onboarding Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+- feat(onboarding): Introduce first-use data ownership dialog
+
 ## v1.1.2
 
 - Merge tag 'v0.3.0'
@@ -16,6 +26,7 @@
 - fix: refresh statistics after clock-out
 - test: verify quick clock state
 - docs(agents): Introduce repository-wide Copilot instructions
+- chore(changelog): Publish v1.1.2
 
 ## v1.1.1
 

@@ -52,4 +52,16 @@ export class StorageService {
   public remove(key: string): void {
     localStorage.removeItem(this.prefix + key);
   }
+
+  public reset(): void {
+    const keys = Array.from(
+      {length: localStorage.length},
+      (_, index) => localStorage.key(index)
+    ).filter((key): key is string =>
+      key !== null && key.startsWith(this.prefix)
+    );
+
+    keys.forEach(key => localStorage.removeItem(key));
+    this.initializeMetadata();
+  }
 }
