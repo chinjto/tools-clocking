@@ -10,12 +10,12 @@ describe('WorkWeekService', () => {
   let storage: StorageService;
 
   beforeEach(() => {
-    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [provideZonelessChangeDetection()]
     });
-    service = TestBed.inject(WorkWeekService);
     storage = TestBed.inject(StorageService);
+    storage.reset();
+    service = TestBed.inject(WorkWeekService);
   });
 
   it('should be created', () => {

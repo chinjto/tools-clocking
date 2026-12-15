@@ -1,14 +1,18 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import {By} from '@angular/platform-browser';
 import { App } from './app';
+import {StorageService} from './business/services/storage';
+import {SettingsDialog} from './shared/dialogs/settings/settings';
+import {getWeekStart} from './shared/utils/date.utils';
 
 describe('App', () => {
   beforeEach(async () => {
-    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideZonelessChangeDetection()]
     }).compileComponents();
+    TestBed.inject(StorageService).reset();
   });
 
   it('should create the app', () => {
@@ -57,6 +61,40 @@ describe('App', () => {
       expect(
         element.querySelector<HTMLElement>('.progress-actual')?.style.width
       ).not.toBe('0%');
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('returns to an empty current week after resetting data', () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2025, 0, 8, 9, 0));
+
+    try {
+      const fixture = TestBed.createComponent(App);
+      const app = fixture.componentInstance;
+      fixture.detectChanges();
+      app['previousWeek']();
+      app['planningMode'].set(true);
+      fixture.detectChanges();
+
+      const settings = fixture.debugElement
+        .query(By.directive(SettingsDialog))
+        .componentInstance as SettingsDialog;
+      settings.open();
+      fixture.detectChanges();
+      const element = fixture.nativeElement as HTMLElement;
+      element.querySelector<HTMLButtonElement>('.destructive-action')!.click();
+      fixture.detectChanges();
+      element.querySelector<HTMLButtonElement>('.danger')!.click();
+      fixture.detectChanges();
+
+      expect(app['selectedWeekStart']()).toEqual(
+        getWeekStart(new Date())
+      );
+      expect(app['planningMode']()).toBeFalse();
+      expect(app['week']().days.every(day => day.slots.length === 0))
+        .toBeTrue();
     } finally {
       jasmine.clock().uninstall();
     }

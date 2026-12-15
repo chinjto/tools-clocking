@@ -226,4 +226,9 @@ export class WorkWeekService {
     );
   }
 
+  public reset(): void {
+    this.weeks.set(new Map());
+    this.storage.set(this.storageKey, []);
+  }
+
 }

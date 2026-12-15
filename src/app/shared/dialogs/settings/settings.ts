@@ -1,5 +1,5 @@
 import {
-  Component, computed, ElementRef, inject, signal, viewChild
+  Component, computed, ElementRef, inject, output, signal, viewChild
 } from '@angular/core';
 import {SettingsService} from '../../../business/services/settings';
 import {ClockingRounding, Settings} from '../../../business/models/settings';
@@ -21,6 +21,8 @@ export class SettingsDialog {
   protected readonly importError = signal<string | undefined>(undefined);
   protected readonly importSuccess = signal(false);
   protected readonly importLoading = signal(false);
+  protected readonly resetConfirmation = signal(false);
+  protected readonly dataReset = output<void>();
 
   private readonly dialog =
     viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
@@ -40,6 +42,7 @@ export class SettingsDialog {
       return;
     }
     this.cancelImport();
+    this.resetConfirmation.set(false);
     this.dialog().nativeElement.showModal();
   }
 
@@ -91,6 +94,22 @@ export class SettingsDialog {
 
   protected exportData(): void {
     this.dataManagementService.exportData();
+  }
+
+  protected requestReset(): void {
+    this.cancelImport();
+    this.resetConfirmation.set(true);
+  }
+
+  protected cancelReset(): void {
+    this.resetConfirmation.set(false);
+  }
+
+  protected confirmReset(): void {
+    this.dataManagementService.resetData();
+    this.resetConfirmation.set(false);
+    this.dialog().nativeElement.close();
+    this.dataReset.emit();
   }
 
   protected async selectImportFile(input: HTMLInputElement): Promise<void> {
