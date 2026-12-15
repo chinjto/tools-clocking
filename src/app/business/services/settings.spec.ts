@@ -23,7 +23,9 @@ describe('SettingsService', () => {
   it('restores and persists default settings', () => {
     service.updateSettings({
       weeklyWorkingMinutes: 1200,
-      clockingRounding: 'nearest-quarter'
+      clockingRounding: 'nearest-quarter',
+      monthlyReportingMode: 'full-weeks-last-day',
+      defaultWorkingDays: [1, 3, 5]
     });
 
     service.reset();
@@ -31,8 +33,28 @@ describe('SettingsService', () => {
 
     expect(service.settings()).toEqual({
       weeklyWorkingMinutes: 35 * 60,
-      clockingRounding: 'none'
+      clockingRounding: 'none',
+      monthlyReportingMode: 'calendar-month',
+      defaultWorkingDays: [1, 2, 3, 4, 5]
     });
     expect(storage.get('settings')).toEqual(service.settings());
+  });
+
+  it('loads old settings with calendar-month reporting defaults', () => {
+    storage.set('settings', {
+      weeklyWorkingMinutes: 1800,
+      clockingRounding: 'none'
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection()]
+    });
+    const reloaded = TestBed.inject(SettingsService);
+
+    expect(reloaded.settings().monthlyReportingMode)
+      .toBe('calendar-month');
+    expect(reloaded.settings().defaultWorkingDays)
+      .toEqual([1, 2, 3, 4, 5]);
   });
 });
