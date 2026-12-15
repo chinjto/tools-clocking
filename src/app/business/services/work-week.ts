@@ -183,4 +183,12 @@ export class WorkWeekService {
     return Array.from(this.weeks().values());
   }
 
+  public replaceWeeks(weeks: WorkWeek[]): void {
+    this.weeks.set(
+      new Map(
+        weeks.map(week => [week.days[0].date, week])
+      )
+    );
+  }
+
 }
