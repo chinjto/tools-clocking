@@ -52,6 +52,11 @@ export class MonthlyOverviewTile {
     {value: 6, label: 'Sat'},
     {value: 7, label: 'Sun'}
   ];
+  protected readonly modeLabels: Record<MonthlyMode, string> = {
+    'calendar-month': 'Calendar month',
+    'full-weeks-first-day': 'Full weeks — Monday in month',
+    'full-weeks-last-day': 'Full weeks — Sunday in month'
+  };
   protected readonly settings = this.settingsService.settings;
   protected readonly configuration =
     this.configurationService.configuration;
@@ -153,5 +158,9 @@ export class MonthlyOverviewTile {
 
   protected weekNumber(weekStart: string): number {
     return getISOWeekNumber(parseDate(weekStart));
+  }
+
+  protected modeLabel(mode: MonthlyMode): string {
+    return this.modeLabels[mode];
   }
 }

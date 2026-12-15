@@ -225,6 +225,41 @@ describe('App', () => {
     }
   });
 
+  it('shows a human-readable default monthly reporting label', () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2026, 11, 15, 9, 0));
+
+    try {
+      localStorage.setItem('tool-clocking:settings', JSON.stringify({
+        weeklyWorkingMinutes: 2100,
+        clockingRounding: 'none',
+        monthlyReportingMode: 'full-weeks-last-day',
+        defaultWorkingDays: [1, 2, 3, 4, 5]
+      }));
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+
+      const element = fixture.nativeElement as HTMLElement;
+      element.querySelectorAll<HTMLButtonElement>(
+        '.view-selector button'
+      )[1].click();
+      fixture.detectChanges();
+      element.querySelector<HTMLButtonElement>(
+        '.configuration-button'
+      )!.click();
+      fixture.detectChanges();
+
+      expect(element.textContent).toContain(
+        'currently Full weeks — Sunday in month'
+      );
+      expect(element.textContent).not.toContain(
+        'currently full-weeks-last-day'
+      );
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
   it('anchors boundary weeks by Sunday in full-weeks-last-day mode', () => {
     jasmine.clock().install();
     jasmine.clock().mockDate(new Date(2026, 11, 1, 9, 0));

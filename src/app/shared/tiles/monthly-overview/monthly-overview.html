@@ -182,7 +182,11 @@
         (change)="selectMode('inherited')">
       Use Settings default
       @if (!monthModeOverride()) {
-      <small>(currently {{ settings().monthlyReportingMode }})</small>
+      <small>
+        (currently {{
+          modeLabel(settings().monthlyReportingMode ?? 'calendar-month')
+        }})
+      </small>
       }
     </label>
     <label>
