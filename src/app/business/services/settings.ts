@@ -1,14 +1,15 @@
 import {effect, inject, Injectable, signal} from '@angular/core';
 import {ClockingRounding, Settings} from '../models/settings';
 import {StorageService} from './storage';
+import {DataManagementService} from './data-management';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SettingsService {
 
-  private readonly storage = inject(StorageService);
   private readonly storageKey = 'settings';
+  private readonly storage = inject(StorageService);
 
   private readonly defaultSettings: Settings = {
     weeklyWorkingMinutes: 35 * 60,
