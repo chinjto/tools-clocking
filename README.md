@@ -1,59 +1,139 @@
 # Clocking
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.5.
+![Clocking - Your time. Your schedule. Your control.](public/og-image.png)
 
-## Development server
+[![Angular](https://img.shields.io/badge/Angular-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
+[![GitHub release](https://img.shields.io/github/v/release/chinjto/tools-clocking)](https://github.com/chinjto/tools-clocking/releases)
+![Backend](https://img.shields.io/badge/Backend-none-success)
+![Storage](https://img.shields.io/badge/Storage-localStorage-blue)
 
-To start a local development server, run:
+**Your time. Your schedule. Your control.**
+
+Clocking is a free, lightweight and privacy-friendly web application
+designed to help you track your working hours, manage your schedules
+and monitor your overtime.
+
+No account. No backend. No subscription.
+
+**[Launch Clocking](https://chinto.fr/tools/clocking/)**
+
+## Features
+
+### Time tracking
+
+- Quick clock in and clock out
+- Manual working time entries
+- Multiple work slots per day
+- Overnight shift support
+- Configurable clocking rounding
+
+### Schedule management
+
+- Weekly schedule planning
+- Planning duplication between weeks
+- Comparison between scheduled and actual working hours
+- Customizable weekly contractual working hours
+- Navigation through past and future weeks
+
+### Statistics
+
+- Daily working time
+- Weekly cumulative working time
+- Scheduled and actual working time
+- Projected weekly working time
+- Projected overtime or deficit
+- Visual progress towards contractual working hours
+
+### Data management
+
+- Automatic local data persistence
+- Versioned data schema
+- JSON backup and restoration
+- Full data replacement or weekly data merging
+- Manual data transfer between devices
+
+### User experience
+
+- Responsive interface for desktop, tablet and mobile
+- Quick navigation to the current week and day
+- No installation or registration required
+
+## Privacy and data ownership
+
+Clocking stores your working hours, schedules and settings directly
+in your browser using local storage.
+
+Your working time data is not sent to a backend.
+
+You remain in control of your data and can export it at any time
+as a JSON file for backup or transfer to another device.
+
+> [!IMPORTANT]
+> Clearing your browser's local storage may permanently delete your data.
+> Regular backups are strongly recommended.
+
+> [!NOTE]
+> Data is not automatically synchronized between devices.
+> Use the import and export features to transfer your data.
+> When merging backups, imported weeks overwrite matching local weeks.
+
+## Technology stack
+
+- Angular
+- TypeScript
+- Angular Signals
+- SCSS
+- HTML5
+- Web Storage API
+
+Clocking is a standalone client-side application that can be hosted
+on any compatible static web server.
+
+## Getting started
+
+### Install dependencies
+
+```bash
+npm ci
+```
+
+### Start the development server
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200/` in your browser.
 
-## Code scaffolding
+The application automatically reloads when source files are modified.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+### Build for production
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Build artifacts are generated in the `dist/` directory.
 
-## Running unit tests
+## Roadmap
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+- [x] Weekly time tracking
+- [x] Schedule management
+- [x] Quick clocking
+- [x] Local data persistence
+- [x] Versioned data storage
+- [x] Data import and export
+- [ ] Monthly overview
+- [ ] Configurable monthly reporting periods
+- [ ] Absence and leave management
 
-```bash
-ng test
-```
+## Feedback
 
-## Running end-to-end tests
+Found a bug or have an idea for a new feature?
 
-For end-to-end (e2e) testing, run:
+Feel free to open an issue on the
+[GitHub repository](https://github.com/chinjto/tools-clocking/issues).
 
-```bash
-ng e2e
-```
+---
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Built with Angular · Hosted on OVHcloud · Made with 🐙 by [Chinto](https://chinto.fr/)
