@@ -1,10 +1,16 @@
 # Changelog
 
+## v1.1.0
+
+- feat(seo): Add social sharing metadata
+- docs(readme): Introduce Clocking product documentation
+
 ## v1.0.0
 
 - feat(storage): Introduce versioned storage metadata
 - feat(data): Add JSON data export
 - feat(data): Add JSON data import
+- chore(changelog): Publish v1.0.0
 
 ## v0.9.0
 
