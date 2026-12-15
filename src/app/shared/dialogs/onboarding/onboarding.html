@@ -1,0 +1,57 @@
+<dialog
+  #dialog
+  aria-labelledby="onboarding-title"
+  (cancel)="preventDismiss($event)"
+  (close)="preventUnexpectedClose()"
+>
+  <h2 id="onboarding-title">
+    Welcome to Clocking! 🐙
+  </h2>
+
+  <p class="subtitle">
+    Your time. Your schedule. Your control.
+  </p>
+
+  <section class="content">
+    <h3>Your data stays yours</h3>
+    <p>
+      Clocking stores your settings, planning and clocking records
+      locally in your browser. No account is required, and your data
+      is not sent to a backend.
+    </p>
+
+    <h3>Use Clocking across multiple devices</h3>
+    <p>
+      Want to use Clocking on another device? You can export your data
+      as a JSON backup and import it on another device.
+    </p>
+    <p>
+      Your data is not automatically synchronized between devices.
+    </p>
+
+    <h3>Keep your data safe</h3>
+    <p>
+      Clearing your browser data, losing access to your browser profile
+      or losing your device may result in permanent data loss.
+    </p>
+    <p>
+      We recommend regularly exporting a backup from the Data management
+      section in Settings.
+    </p>
+  </section>
+
+  <p class="closing">
+    Enjoy Clocking!
+  </p>
+
+  <div class="actions">
+    <button
+      #startButton
+      type="button"
+      class="primary"
+      (click)="getStarted()"
+    >
+      Get started
+    </button>
+  </div>
+</dialog>

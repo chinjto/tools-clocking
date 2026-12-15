@@ -55,5 +55,10 @@
 
 <dialog-settings
   #settingsDialog
-  (dataReset)="planningMode.set(false); goToCurrentWeek()"
+  (dataReset)="onDataReset()"
+/>
+
+<dialog-onboarding
+  (acknowledged)="acknowledgeOnboarding()"
+  [visible]="onboardingVisible()"
 />

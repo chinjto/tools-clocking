@@ -43,6 +43,7 @@ describe('DataManagementService', () => {
       clockingRounding: 'nearest-quarter'
     });
     weeks.updateWeek(week);
+    storage.set('onboarding-acknowledged', true);
     storage.set('future-feature', {enabled: true});
     localStorage.setItem('another-app:data', 'keep me');
 
@@ -56,6 +57,7 @@ describe('DataManagementService', () => {
     expect(weeks.getWeeks()).toEqual([]);
     expect(weeks.getCurrentWeek().weeklyContract).toBe(35 * 60);
     expect(storage.get('future-feature')).toBeUndefined();
+    expect(storage.get('onboarding-acknowledged')).toBeUndefined();
     expect(storage.get<[string, WorkWeek][]>('weeks')).toEqual([]);
     expect(storage.get('settings')).toEqual(settings.settings());
     expect(storage.getMetadata()).toEqual({
@@ -76,5 +78,24 @@ describe('DataManagementService', () => {
     expect(reloadedSettings.settings()).toEqual(settings.settings());
     expect(reloadedWeeks.getWeeks()).toEqual([]);
     expect(reloadedStorage.getMetadata()).toEqual(storage.getMetadata());
+  });
+
+  it('does not overwrite onboarding acknowledgement when importing a backup', () => {
+    storage.set('onboarding-acknowledged', true);
+    storage.set('onboarding-required', true);
+
+    service.importData({
+      appVersion: APP_VERSION,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      settings: {
+        weeklyWorkingMinutes: 7 * 60,
+        clockingRounding: 'nearest-quarter'
+      },
+      weeks: []
+    }, 'replace');
+
+    expect(storage.get<boolean>('onboarding-acknowledged')).toBeTrue();
+    expect(storage.get<boolean>('onboarding-required')).toBeTrue();
   });
 });
