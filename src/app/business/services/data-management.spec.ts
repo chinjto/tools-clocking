@@ -43,7 +43,9 @@ describe('DataManagementService', () => {
 
     settings.updateSettings({
       weeklyWorkingMinutes: 1200,
-      clockingRounding: 'nearest-quarter'
+      clockingRounding: 'nearest-quarter',
+      monthlyReportingMode: 'full-weeks-first-day',
+      defaultWorkingDays: [1, 2, 3]
     });
     weeks.updateWeek(week);
     storage.set('onboarding-acknowledged', true);
@@ -55,9 +57,15 @@ describe('DataManagementService', () => {
 
     expect(settings.settings()).toEqual({
       weeklyWorkingMinutes: 35 * 60,
-      clockingRounding: 'none'
+      clockingRounding: 'none',
+      monthlyReportingMode: 'calendar-month',
+      defaultWorkingDays: [1, 2, 3, 4, 5]
     });
     expect(weeks.getWeeks()).toEqual([]);
+    expect(reporting.configuration()).toEqual({
+      monthlyModeOverrides: {},
+      weekWorkingDayOverrides: {}
+    });
     expect(weeks.getCurrentWeek().weeklyContract).toBe(35 * 60);
     expect(storage.get('future-feature')).toBeUndefined();
     expect(storage.get('onboarding-acknowledged')).toBeUndefined();
@@ -80,6 +88,8 @@ describe('DataManagementService', () => {
 
     expect(reloadedSettings.settings()).toEqual(settings.settings());
     expect(reloadedWeeks.getWeeks()).toEqual([]);
+    expect(TestBed.inject(ReportingConfigurationService).configuration())
+      .toEqual(reporting.configuration());
     expect(reloadedStorage.getMetadata()).toEqual(storage.getMetadata());
   });
 
@@ -103,7 +113,10 @@ describe('DataManagementService', () => {
   });
 
   it('imports old backups and optional reporting configuration', () => {
-    reporting.updateMonthlyMode('2026-12', 'iso-weeks');
+    reporting.setMonthlyModeOverride(
+      '2026-12',
+      'full-weeks-first-day'
+    );
 
     service.importData({
       appVersion: APP_VERSION,
@@ -127,15 +140,44 @@ describe('DataManagementService', () => {
         clockingRounding: 'nearest-quarter'
       },
       reportingConfiguration: {
-        monthlyMode: 'overlap',
-        monthlyModeOverrides: {'2026-12': 'iso-weeks'},
-        workingDays: [1, 2, 3, 4, 5],
+        monthlyModeOverrides: {
+          '2026-12': 'full-weeks-first-day'
+        },
         weekWorkingDayOverrides: {'2026-12-07': [1, 2, 3]}
       },
       weeks: []
     }, 'replace');
 
-    expect(reporting.configuration().monthlyMode).toBe('overlap');
-    expect(reporting.configuration().monthlyModeOverrides['2026-12']).toBe('iso-weeks');
+    expect(reporting.configuration().monthlyModeOverrides['2026-12'])
+      .toBe('full-weeks-first-day');
+  });
+
+  it('keeps local settings and overrides when merging weeks', () => {
+    settings.updateMonthlyReportingMode('full-weeks-last-day');
+    reporting.setMonthlyModeOverride('2026-12', 'calendar-month');
+
+    service.importData({
+      appVersion: APP_VERSION,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      settings: {
+        weeklyWorkingMinutes: 1800,
+        clockingRounding: 'none',
+        monthlyReportingMode: 'full-weeks-first-day',
+        defaultWorkingDays: [1]
+      },
+      reportingConfiguration: {
+        monthlyModeOverrides: {
+          '2027-01': 'full-weeks-first-day'
+        },
+        weekWorkingDayOverrides: {}
+      },
+      weeks: []
+    }, 'merge');
+
+    expect(settings.settings().monthlyReportingMode)
+      .toBe('full-weeks-last-day');
+    expect(reporting.configuration().monthlyModeOverrides)
+      .toEqual({'2026-12': 'calendar-month'});
   });
 });

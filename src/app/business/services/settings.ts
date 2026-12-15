@@ -1,28 +1,31 @@
 import {effect, inject, Injectable, signal} from '@angular/core';
 import {ClockingRounding, Settings} from '../models/settings';
+import {
+  DEFAULT_WORKING_DAYS,
+  isWeekdays,
+  MonthlyMode,
+  Weekday
+} from '../models/reporting-configuration';
 import {StorageService} from './storage';
-import {DataManagementService} from './data-management';
-import {ReportingConfiguration, MonthlyMode} from '../models/reporting-configuration';
-import {ReportingConfigurationService} from './reporting-configuration';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SettingsService {
-
   private readonly storageKey = 'settings';
   private readonly storage = inject(StorageService);
-  private readonly reporting = inject(ReportingConfigurationService);
-
-  private readonly defaultSettings: Settings = {
+  private readonly defaultSettings: Required<Settings> = {
     weeklyWorkingMinutes: 35 * 60,
-    clockingRounding: 'none'
+    clockingRounding: 'none',
+    monthlyReportingMode: 'calendar-month',
+    defaultWorkingDays: DEFAULT_WORKING_DAYS
   };
 
-  private readonly state = signal<Settings>({
-    ...this.defaultSettings,
-    ...this.storage.get<Settings>(this.storageKey)
-  });
+  private readonly state = signal<Settings>(
+    this.normalizeSettings(
+      this.storage.get<Settings>(this.storageKey)
+    )
+  );
 
   readonly settings = this.state.asReadonly();
 
@@ -32,8 +35,18 @@ export class SettingsService {
     });
   }
 
+  private normalizeSettings(settings?: Settings): Settings {
+    return {
+      ...this.defaultSettings,
+      ...settings,
+      defaultWorkingDays: isWeekdays(settings?.defaultWorkingDays)
+        ? [...settings.defaultWorkingDays]
+        : [...this.defaultSettings.defaultWorkingDays]
+    };
+  }
+
   updateSettings(settings: Settings): void {
-    this.state.set({...settings});
+    this.state.set(this.normalizeSettings(settings));
   }
 
   updateClockingRounding(rounding: ClockingRounding): void {
@@ -50,22 +63,27 @@ export class SettingsService {
     }));
   }
 
-  updateReportingConfiguration(configuration: ReportingConfiguration): void {
-    this.reporting.updateConfiguration(configuration);
+  updateMonthlyReportingMode(mode: MonthlyMode): void {
+    this.state.update(settings => ({
+      ...settings,
+      monthlyReportingMode: mode
+    }));
   }
 
-  updateMonthlyMode(month: string, mode: MonthlyMode): void {
-    this.reporting.updateMonthlyMode(month, mode);
-  }
+  updateDefaultWorkingDays(workingDays: Weekday[]): void {
+    if (!isWeekdays(workingDays)) {
+      return;
+    }
 
-  updateWeekWorkingDays(weekStart: string, workingDays: number[]): void {
-    this.reporting.updateWeekWorkingDays(weekStart, workingDays);
+    this.state.update(settings => ({
+      ...settings,
+      defaultWorkingDays: [...workingDays]
+    }));
   }
 
   reset(): void {
-    const settings = {...this.defaultSettings};
+    const settings = this.normalizeSettings();
     this.state.set(settings);
     this.storage.set(this.storageKey, settings);
   }
-
 }

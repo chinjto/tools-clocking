@@ -8,36 +8,54 @@ describe('ReportingConfigurationService', () => {
   let storage: StorageService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({providers: [provideZonelessChangeDetection()]});
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection()]
+    });
     storage = TestBed.inject(StorageService);
     storage.reset();
     service = TestBed.inject(ReportingConfigurationService);
   });
 
-  it('persists monthly overrides and shared day overrides reactively', () => {
-    service.updateMonthlyMode('2026-12', 'iso-weeks');
-    service.updateWorkingDays([1, 2, 3, 4]);
-    service.updateWeekWorkingDays('2026-12-07', [1, 2, 5]);
+  it('persists explicit month and shared week overrides reactively', () => {
+    service.setMonthlyModeOverride(
+      '2026-12',
+      'full-weeks-first-day'
+    );
+    service.setWeekWorkingDayOverride('2026-12-07', [1, 2, 5, 6, 7]);
     TestBed.tick();
 
-    expect(service.configuration().monthlyModeOverrides['2026-12']).toBe('iso-weeks');
-    expect(service.configuration().workingDays).toEqual([1, 2, 3, 4]);
-    expect(service.configuration().weekWorkingDayOverrides['2026-12-07']).toEqual([1, 2, 5]);
-    expect(storage.get('reportingConfiguration')).toEqual(service.configuration());
+    expect(
+      service.configuration().monthlyModeOverrides['2026-12']
+    ).toBe('full-weeks-first-day');
+    expect(
+      service.configuration().weekWorkingDayOverrides['2026-12-07']
+    ).toEqual([1, 2, 5, 6, 7]);
+    expect(storage.get('reportingConfiguration'))
+      .toEqual(service.configuration());
   });
 
-  it('never accepts an empty Monday-Friday working-day configuration', () => {
-    service.updateWorkingDays([]);
-    expect(service.configuration().workingDays).toEqual([1, 2, 3, 4, 5]);
+  it('never accepts empty working-day overrides and restores defaults', () => {
+    service.setWeekWorkingDayOverride('2026-12-07', []);
+    expect(
+      service.configuration().weekWorkingDayOverrides['2026-12-07']
+    ).toBeUndefined();
+
+    service.setWeekWorkingDayOverride('2026-12-07', [1]);
+    service.clearWeekWorkingDayOverride('2026-12-07');
+    expect(
+      service.configuration().weekWorkingDayOverrides['2026-12-07']
+    ).toBeUndefined();
   });
 
-  it('resets reporting configuration and monthly stats are not persisted', () => {
-    service.updateMonthlyMode('2026-12', 'iso-weeks');
+  it('resets all overrides', () => {
+    service.setMonthlyModeOverride('2026-12', 'calendar-month');
+    service.setWeekWorkingDayOverride('2026-12-07', [1]);
     service.reset();
     TestBed.tick();
 
-    expect(service.configuration().monthlyMode).toBe('calendar');
-    expect(service.configuration().monthlyModeOverrides).toEqual({});
-    expect(service.configuration().workingDays).toEqual([1, 2, 3, 4, 5]);
+    expect(service.configuration()).toEqual({
+      monthlyModeOverrides: {},
+      weekWorkingDayOverrides: {}
+    });
   });
 });

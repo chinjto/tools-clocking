@@ -204,6 +204,55 @@
     </small>
   </div>
 
+  <div class="settings-field">
+    <label for="monthly-reporting-mode">
+      Monthly reporting period
+    </label>
+
+    <select
+      #monthlyMode
+      id="monthly-reporting-mode"
+      [value]="settings().monthlyReportingMode"
+      (change)="updateMonthlyReportingMode($any(monthlyMode.value))"
+    >
+      <option value="calendar-month">Calendar month</option>
+      <option value="full-weeks-first-day">
+        Full weeks — Monday in month
+      </option>
+      <option value="full-weeks-last-day">
+        Full weeks — Sunday in month
+      </option>
+    </select>
+
+    <small>
+      Determines the default effective period for monthly overviews.
+      Individual months can override this setting.
+    </small>
+  </div>
+
+  <fieldset class="working-days-field">
+    <legend>Default working days</legend>
+    <div class="working-days">
+      @for (weekday of weekdays; track weekday.value) {
+      <label>
+        <input
+          type="checkbox"
+          [checked]="settings().defaultWorkingDays?.includes(weekday.value)"
+          [disabled]="
+            settings().defaultWorkingDays?.length === 1
+            && settings().defaultWorkingDays?.includes(weekday.value)
+          "
+          (change)="toggleWorkingDay(weekday.value)">
+        {{ weekday.label }}
+      </label>
+      }
+    </div>
+    <small>
+      Used only to prorate partial weekly contracts in calendar months.
+      At least one day must remain selected.
+    </small>
+  </fieldset>
+
   <section
     class="data-management"
     aria-labelledby="data-management-title"

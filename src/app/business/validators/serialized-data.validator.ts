@@ -1,5 +1,8 @@
 import {SerializedData} from '../models/serialized-data';
-import {ReportingConfiguration} from '../models/reporting-configuration';
+import {
+  isMonthlyMode,
+  isWeekdays
+} from '../models/reporting-configuration';
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object'
@@ -92,39 +95,33 @@ function isSettings(value: unknown): boolean {
     && (
       value['clockingRounding'] === 'none'
       || value['clockingRounding'] === 'nearest-quarter'
+    )
+    && (
+      value['monthlyReportingMode'] === undefined
+      || isMonthlyMode(value['monthlyReportingMode'])
+    )
+    && (
+      value['defaultWorkingDays'] === undefined
+      || isWeekdays(value['defaultWorkingDays'])
     );
 }
 
 function isReportingConfiguration(value: unknown): boolean {
   if (!isObject(value)) return false;
 
-  const modes = [
-    'calendar', 'calendar-month', 'iso-weeks', 'iso', 'overlap', 'four-five-four',
-    'four-four-five', 'five-four-four', '4-4-5', '4-5-4', '5-4-4'
-  ];
-  const validWorkingDays = (days: unknown): boolean =>
-    Array.isArray(days)
-    && days.length > 0
-    && days.every(day =>
-      typeof day === 'number'
-      && Number.isInteger(day)
-      && day >= 1
-      && day <= 5
-    );
-
   if (
-    !modes.includes(value['monthlyMode'] as string)
-    || !isObject(value['monthlyModeOverrides'])
-    || !validWorkingDays(value['workingDays'])
+    !isObject(value['monthlyModeOverrides'])
     || !isObject(value['weekWorkingDayOverrides'])
   ) {
     return false;
   }
 
   return Object.entries(value['monthlyModeOverrides']).every(([key, mode]) =>
-    /^\d{4}-\d{2}$/.test(key) && modes.includes(mode as string)
+    /^\d{4}-(0[1-9]|1[0-2])$/.test(key) && isMonthlyMode(mode)
   ) && Object.entries(value['weekWorkingDayOverrides']).every(([key, days]) =>
-    /^\d{4}-\d{2}-\d{2}$/.test(key) && validWorkingDays(days)
+    isDate(key)
+    && new Date(`${key}T00:00:00Z`).getUTCDay() === 1
+    && isWeekdays(days)
   );
 }
 
