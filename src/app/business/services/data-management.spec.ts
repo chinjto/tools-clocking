@@ -1,16 +1,80 @@
-import { TestBed } from '@angular/core/testing';
+import {provideZonelessChangeDetection} from '@angular/core';
+import {TestBed} from '@angular/core/testing';
+import {APP_VERSION} from '../../shared/constants/app.constants';
+import {WorkWeek} from '../models/work-week';
+import {DataManagementService} from './data-management';
+import {SettingsService} from './settings';
+import {StorageService} from './storage';
+import {WorkWeekService} from './work-week';
 
-import { DataManagement } from './data-management';
-
-describe('DataManagement', () => {
-  let service: DataManagement;
+describe('DataManagementService', () => {
+  let service: DataManagementService;
+  let settings: SettingsService;
+  let storage: StorageService;
+  let weeks: WorkWeekService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(DataManagement);
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection()]
+    });
+    storage = TestBed.inject(StorageService);
+    storage.reset();
+    localStorage.removeItem('another-app:data');
+    service = TestBed.inject(DataManagementService);
+    settings = TestBed.inject(SettingsService);
+    weeks = TestBed.inject(WorkWeekService);
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('resets Clocking data without affecting other applications', () => {
+    const week: WorkWeek = {
+      weeklyContract: 1200,
+      days: Array.from({length: 7}, (_, index) => ({
+        date: `2025-01-${String(index + 6).padStart(2, '0')}`,
+        slots: []
+      }))
+    };
+
+    settings.updateSettings({
+      weeklyWorkingMinutes: 1200,
+      clockingRounding: 'nearest-quarter'
+    });
+    weeks.updateWeek(week);
+    storage.set('future-feature', {enabled: true});
+    localStorage.setItem('another-app:data', 'keep me');
+
+    service.resetData();
+    TestBed.tick();
+
+    expect(settings.settings()).toEqual({
+      weeklyWorkingMinutes: 35 * 60,
+      clockingRounding: 'none'
+    });
+    expect(weeks.getWeeks()).toEqual([]);
+    expect(weeks.getCurrentWeek().weeklyContract).toBe(35 * 60);
+    expect(storage.get('future-feature')).toBeUndefined();
+    expect(storage.get<[string, WorkWeek][]>('weeks')).toEqual([]);
+    expect(storage.get('settings')).toEqual(settings.settings());
+    expect(storage.getMetadata()).toEqual({
+      appVersion: APP_VERSION,
+      schemaVersion: 1
+    });
+    expect(localStorage.getItem('another-app:data')).toBe('keep me');
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection()]
+    });
+    const reloadedStorage = TestBed.inject(StorageService);
+    const reloadedSettings = TestBed.inject(SettingsService);
+    const reloadedWeeks = TestBed.inject(WorkWeekService);
+    TestBed.tick();
+
+    expect(reloadedSettings.settings()).toEqual(settings.settings());
+    expect(reloadedWeeks.getWeeks()).toEqual([]);
+    expect(reloadedStorage.getMetadata()).toEqual(storage.getMetadata());
   });
 });
