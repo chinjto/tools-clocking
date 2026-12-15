@@ -202,13 +202,17 @@ export class MonthlyReportingService {
     inject(ReportingConfigurationService);
   private readonly workWeekService = inject(WorkWeekService);
 
+  getEffectiveMode(year: number, month: number): MonthlyMode {
+    return this.configurationService.configuration()
+      .monthlyModeOverrides[getMonthKey(year, month)]
+      ?? this.settingsService.settings().monthlyReportingMode
+      ?? 'calendar-month';
+  }
+
   getReport(year: number, month: number): MonthlyReport {
     const settings = this.settingsService.settings();
     const configuration = this.configurationService.configuration();
-    const monthKey = getMonthKey(year, month);
-    const mode = configuration.monthlyModeOverrides[monthKey]
-      ?? settings.monthlyReportingMode
-      ?? 'calendar-month';
+    const mode = this.getEffectiveMode(year, month);
     const previous = addMonths(year, month, -1);
     const next = addMonths(year, month, 1);
     const period = getReportingPeriod(year, month, mode);
@@ -225,13 +229,9 @@ export class MonthlyReportingService {
       configuration,
       {
         previousMode:
-          configuration.monthlyModeOverrides[
-            getMonthKey(previous.year, previous.month)
-          ] ?? settings.monthlyReportingMode ?? 'calendar-month',
+          this.getEffectiveMode(previous.year, previous.month),
         nextMode:
-          configuration.monthlyModeOverrides[
-            getMonthKey(next.year, next.month)
-          ] ?? settings.monthlyReportingMode ?? 'calendar-month'
+          this.getEffectiveMode(next.year, next.month)
       }
     );
   }

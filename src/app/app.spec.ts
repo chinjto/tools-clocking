@@ -4,6 +4,7 @@ import {By} from '@angular/platform-browser';
 import { App } from './app';
 import {SettingsDialog} from './shared/dialogs/settings/settings';
 import {getWeekStart} from './shared/utils/date.utils';
+import {SettingsService} from './business/services/settings';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -219,6 +220,29 @@ describe('App', () => {
         metric.querySelector('.metric-label')?.textContent === 'Worked'
       )?.querySelector('strong')?.textContent?.trim();
       expect(worked).toBe('8h00');
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('anchors boundary weeks by Sunday in full-weeks-last-day mode', () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2026, 11, 1, 9, 0));
+
+    try {
+      const fixture = TestBed.createComponent(App);
+      const app = fixture.componentInstance;
+      TestBed.inject(SettingsService).updateMonthlyReportingMode(
+        'full-weeks-last-day'
+      );
+      app['selectedWeekStart'].set(new Date(2026, 10, 30));
+      fixture.detectChanges();
+
+      app['selectView']('monthly');
+      fixture.detectChanges();
+
+      expect(app['selectedMonth']().getFullYear()).toBe(2026);
+      expect(app['selectedMonth']().getMonth()).toBe(11);
     } finally {
       jasmine.clock().uninstall();
     }

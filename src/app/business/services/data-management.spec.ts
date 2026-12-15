@@ -180,4 +180,36 @@ describe('DataManagementService', () => {
     expect(reporting.configuration().monthlyModeOverrides)
       .toEqual({'2026-12': 'calendar-month'});
   });
+
+  it('includes reporting settings and overrides in exported backups',
+    async () => {
+      let blob: Blob | undefined;
+      settings.updateMonthlyReportingMode('full-weeks-last-day');
+      settings.updateDefaultWorkingDays([1, 2, 3, 6, 7]);
+      reporting.setMonthlyModeOverride(
+        '2026-12',
+        'calendar-month'
+      );
+      reporting.setWeekWorkingDayOverride(
+        '2026-12-28',
+        [1, 2, 3]
+      );
+      spyOn(URL, 'createObjectURL').and.callFake(value => {
+        blob = value as Blob;
+        return 'blob:clocking-backup';
+      });
+      spyOn(HTMLAnchorElement.prototype, 'click');
+
+      service.exportData();
+      const backup = JSON.parse(await blob!.text());
+
+      expect(backup.settings.monthlyReportingMode)
+        .toBe('full-weeks-last-day');
+      expect(backup.settings.defaultWorkingDays)
+        .toEqual([1, 2, 3, 6, 7]);
+      expect(backup.reportingConfiguration).toEqual(
+        reporting.configuration()
+      );
+    }
+  );
 });

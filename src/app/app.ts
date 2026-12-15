@@ -92,8 +92,16 @@ export class App {
 
     if (view === 'monthly') {
       const weekStart = this.selectedWeekStart();
+      const mondayMonthMode = this.monthlyReportingService
+        .getEffectiveMode(
+          weekStart.getFullYear(),
+          weekStart.getMonth() + 1
+        );
+      const anchor = mondayMonthMode === 'full-weeks-last-day'
+        ? addDays(weekStart, 6)
+        : weekStart;
       this.selectedMonth.set(
-        new Date(weekStart.getFullYear(), weekStart.getMonth(), 1)
+        new Date(anchor.getFullYear(), anchor.getMonth(), 1)
       );
       this.planningMode.set(false);
     } else {
