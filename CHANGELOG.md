@@ -1,9 +1,14 @@
 # Changelog
 
+## v1.1.1
+
+- fix(seo): Fix social preview image availability
+
 ## v1.1.0
 
 - feat(seo): Add social sharing metadata
 - docs(readme): Introduce Clocking product documentation
+- chore(changelog): Publish v1.1.0
 
 ## v1.0.0
 
