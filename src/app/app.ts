@@ -19,7 +19,6 @@ export class App {
 
   private readonly workWeekService = inject(WorkWeekService);
   protected readonly planningMode = signal(false);
-  private readonly weekRevision = signal(0);
 
   protected togglePlanningMode(): void {
     this.planningMode.update(value => !value);
@@ -30,16 +29,12 @@ export class App {
   );
 
   protected readonly week = computed(() => {
-    this.weekRevision();
-
     return {
       ...this.workWeekService.getWeek(this.selectedWeekStart())
     };
   });
 
   protected readonly clockedIn = computed(() => {
-    this.weekRevision();
-
     return this.workWeekService.isClockedIn();
   });
 
@@ -57,7 +52,6 @@ export class App {
 
   protected updateWeek(week: WorkWeek): void {
     this.workWeekService.updateWeek(week);
-    this.weekRevision.update(value => value + 1);
   }
 
   protected copyPlanning(source: WorkWeek): void {
@@ -68,7 +62,6 @@ export class App {
 
   protected clock(): void {
     this.workWeekService.clock();
-    this.weekRevision.update(value => value + 1);
   }
 
 }
