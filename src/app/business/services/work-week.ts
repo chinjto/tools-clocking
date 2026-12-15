@@ -99,6 +99,7 @@ export class WorkWeekService {
 
   private getOpenedSlot(date: Date): {
     week: WorkWeek;
+    day: WorkDay;
     slot: WorkSlot;
   } | undefined {
     for (const dayDate of [
@@ -117,7 +118,7 @@ export class WorkWeekService {
       );
 
       if (slot) {
-        return {week, slot};
+        return {week, day: day!, slot};
       }
     }
 
@@ -142,11 +143,24 @@ export class WorkWeekService {
     const opened = this.getOpenedSlot(date);
 
     if (opened) {
-      opened.slot.actual!.end = time;
+      const updatedSlot: WorkSlot = {
+        ...opened.slot,
+        actual: {
+          ...opened.slot.actual!,
+          end: time
+        }
+      };
+      const updatedDay: WorkDay = {
+        ...opened.day,
+        slots: opened.day.slots.map(slot =>
+          slot === opened.slot ? updatedSlot : slot
+        )
+      };
+      const updatedWeek = this.replaceDay(opened.week, updatedDay);
 
-      this.updateWeek(opened.week);
+      this.updateWeek(updatedWeek);
 
-      return opened.week;
+      return updatedWeek;
     }
 
     const week = this.getWeek(roundedDate);
@@ -159,24 +173,45 @@ export class WorkWeekService {
       slot => !slot.actual?.start && !slot.actual?.end
     );
 
-    if (availableSlot) {
-      availableSlot.actual = {
-        start: time,
-        end: ''
-      };
-    } else {
-      day.slots.push({
-        uuid: crypto.randomUUID(),
-        actual: {
-          start: time,
-          end: ''
-        }
-      });
-    }
+    const updatedDay: WorkDay = {
+      ...day,
+      slots: availableSlot
+        ? day.slots.map(slot =>
+          slot === availableSlot
+            ? {
+              ...slot,
+              actual: {
+                start: time,
+                end: ''
+              }
+            }
+            : slot
+        )
+        : [
+          ...day.slots,
+          {
+            uuid: crypto.randomUUID(),
+            actual: {
+              start: time,
+              end: ''
+            }
+          }
+        ]
+    };
+    const updatedWeek = this.replaceDay(week, updatedDay);
 
-    this.updateWeek(week);
+    this.updateWeek(updatedWeek);
 
-    return week;
+    return updatedWeek;
+  }
+
+  private replaceDay(week: WorkWeek, updatedDay: WorkDay): WorkWeek {
+    return {
+      ...week,
+      days: week.days.map(day =>
+        day.date === updatedDay.date ? updatedDay : day
+      )
+    };
   }
 
   public getWeeks(): WorkWeek[] {
