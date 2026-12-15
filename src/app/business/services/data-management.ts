@@ -5,6 +5,7 @@ import {WorkWeekService} from './work-week';
 import {SerializedData} from '../models/serialized-data';
 import {isSerializedData} from '../validators/serialized-data.validator';
 import {ImportMode} from '../models/import-mode';
+import {ReportingConfigurationService} from './reporting-configuration';
 
 @Injectable({
   providedIn: 'root'
@@ -14,13 +15,15 @@ export class DataManagementService {
   private readonly storage = inject(StorageService);
   private readonly settingsService = inject(SettingsService);
   private readonly workWeekService = inject(WorkWeekService);
+  private readonly reporting = inject(ReportingConfigurationService);
 
   public exportData(): void {
     const backup: SerializedData = {
       ...this.storage.getMetadata(),
       exportedAt: new Date().toISOString(),
       settings: this.settingsService.settings(),
-      weeks: this.workWeekService.getWeeks()
+      weeks: this.workWeekService.getWeeks(),
+      reportingConfiguration: this.reporting.configuration()
     };
 
     const blob = new Blob(
@@ -90,6 +93,11 @@ export class DataManagementService {
 
     if (mode === 'replace') {
       this.settingsService.updateSettings(data.settings);
+      if (data.reportingConfiguration) {
+        this.reporting.updateConfiguration(data.reportingConfiguration);
+      } else {
+        this.reporting.reset();
+      }
     }
 
     this.workWeekService.replaceWeeks(importedWeeks);
@@ -98,6 +106,7 @@ export class DataManagementService {
   public resetData(): void {
     this.storage.reset();
     this.settingsService.reset();
+    this.reporting.reset();
     this.workWeekService.reset();
   }
 

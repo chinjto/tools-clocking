@@ -1,4 +1,8 @@
 import {SerializedData} from '../models/serialized-data';
+import {
+  isMonthlyMode,
+  isWeekdays
+} from '../models/reporting-configuration';
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object'
@@ -91,7 +95,34 @@ function isSettings(value: unknown): boolean {
     && (
       value['clockingRounding'] === 'none'
       || value['clockingRounding'] === 'nearest-quarter'
+    )
+    && (
+      value['monthlyReportingMode'] === undefined
+      || isMonthlyMode(value['monthlyReportingMode'])
+    )
+    && (
+      value['defaultWorkingDays'] === undefined
+      || isWeekdays(value['defaultWorkingDays'])
     );
+}
+
+function isReportingConfiguration(value: unknown): boolean {
+  if (!isObject(value)) return false;
+
+  if (
+    !isObject(value['monthlyModeOverrides'])
+    || !isObject(value['weekWorkingDayOverrides'])
+  ) {
+    return false;
+  }
+
+  return Object.entries(value['monthlyModeOverrides']).every(([key, mode]) =>
+    /^\d{4}-(0[1-9]|1[0-2])$/.test(key) && isMonthlyMode(mode)
+  ) && Object.entries(value['weekWorkingDayOverrides']).every(([key, days]) =>
+    isDate(key)
+    && new Date(`${key}T00:00:00Z`).getUTCDay() === 1
+    && isWeekdays(days)
+  );
 }
 
 export function isSerializedData(
@@ -107,6 +138,10 @@ export function isSerializedData(
     || typeof value['exportedAt'] !== 'string'
     || Number.isNaN(Date.parse(value['exportedAt']))
     || !isSettings(value['settings'])
+    || (
+      value['reportingConfiguration'] !== undefined
+      && !isReportingConfiguration(value['reportingConfiguration'])
+    )
     || !Array.isArray(value['weeks'])
     || !value['weeks'].every(isWorkWeek)
   ) {

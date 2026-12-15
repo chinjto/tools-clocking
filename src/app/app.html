@@ -1,5 +1,24 @@
 <header class="app-header">
-  <h1>Clocking</h1>
+  <div class="brand">
+    <h1>Clocking</h1>
+
+    <div class="view-selector" aria-label="Overview selection">
+      <button
+        type="button"
+        [class.active]="view() === 'weekly'"
+        [attr.aria-pressed]="view() === 'weekly'"
+        (click)="selectView('weekly')">
+        Weekly
+      </button>
+      <button
+        type="button"
+        [class.active]="view() === 'monthly'"
+        [attr.aria-pressed]="view() === 'monthly'"
+        (click)="selectView('monthly')">
+        Monthly
+      </button>
+    </div>
+  </div>
 
   <div class="header-actions">
     @if (!planningMode()) {
@@ -13,6 +32,7 @@
     </button>
     }
 
+    @if (view() === 'weekly') {
     <button
       type="button"
       class="planning-button"
@@ -22,6 +42,7 @@
     >
       {{ planningMode() ? 'Done' : 'Edit planning' }}
     </button>
+    }
     <button
       type="button"
       class="settings-button"
@@ -35,15 +56,25 @@
 </header>
 
 <main>
-  <tile-work-week
-    [week]="week()"
-    (weekChange)="updateWeek($event)"
-    (previousWeek)="previousWeek()"
-    (nextWeek)="nextWeek()"
-    (currentWeek)="goToCurrentWeek()"
-    [planningMode]="planningMode()"
-    (copyPlanning)="copyPlanningDialog.open(selectedWeekStart())"
-  />
+  @if (view() === 'weekly') {
+    <tile-work-week
+      [week]="week()"
+      (weekChange)="updateWeek($event)"
+      (previousWeek)="previousWeek()"
+      (nextWeek)="nextWeek()"
+      (currentWeek)="goToCurrentWeek()"
+      [planningMode]="planningMode()"
+      (copyPlanning)="copyPlanningDialog.open(selectedWeekStart())"
+    />
+  } @else {
+    <tile-monthly-overview
+      [month]="selectedMonth()"
+      (previousMonth)="previousMonth()"
+      (nextMonth)="nextMonth()"
+      (currentMonth)="goToCurrentMonth()"
+      (weekSelected)="selectMonthWeek($event)"
+    />
+  }
 </main>
 
 <section-footer />

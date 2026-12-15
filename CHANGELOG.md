@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.3.0
+
+- Merge tag 'v1.2.0'
+- Initial plan
+- feat(reporting): Centralize monthly reporting rules
+- feat(reporting): Add monthly overview
+- fix(reporting): Correct month ownership navigation
+- fix(ui): Polish monthly and settings dialogs
+
 ## v1.2.0
 
 - Merge tag 'v1.1.2'
@@ -9,6 +18,7 @@
 - Initial plan
 - Merge remote-tracking branch 'origin/develop' into copilot/introduce-first-use-onboarding Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
 - feat(onboarding): Introduce first-use data ownership dialog
+- chore(changelog): Publish v1.2.0
 
 ## v1.1.2
 

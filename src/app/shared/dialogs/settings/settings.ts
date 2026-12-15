@@ -6,6 +6,10 @@ import {ClockingRounding, Settings} from '../../../business/models/settings';
 import {DataManagementService} from '../../../business/services/data-management';
 import {SerializedData} from '../../../business/models/serialized-data';
 import {ImportMode} from '../../../business/models/import-mode';
+import {
+  MonthlyMode,
+  Weekday
+} from '../../../business/models/reporting-configuration';
 
 @Component({
   selector: 'dialog-settings',
@@ -36,6 +40,15 @@ export class SettingsDialog {
   protected readonly weeklyWorkingMinutes = computed(() =>
     this.settings().weeklyWorkingMinutes % 60
   );
+  protected readonly weekdays: {value: Weekday; label: string}[] = [
+    {value: 1, label: 'Mon'},
+    {value: 2, label: 'Tue'},
+    {value: 3, label: 'Wed'},
+    {value: 4, label: 'Thu'},
+    {value: 5, label: 'Fri'},
+    {value: 6, label: 'Sat'},
+    {value: 7, label: 'Sun'}
+  ];
 
   open(): void {
     if (this.importLoading()) {
@@ -55,6 +68,19 @@ export class SettingsDialog {
 
   protected updateClockingRounding(rounding: ClockingRounding): void {
     this.settingsService.updateClockingRounding(rounding);
+  }
+
+  protected updateMonthlyReportingMode(mode: MonthlyMode): void {
+    this.settingsService.updateMonthlyReportingMode(mode);
+  }
+
+  protected toggleWorkingDay(day: Weekday): void {
+    const selected = this.settings().defaultWorkingDays ?? [1, 2, 3, 4, 5];
+    const updated = selected.includes(day)
+      ? selected.filter(value => value !== day)
+      : [...selected, day].sort((a, b) => a - b);
+
+    this.settingsService.updateDefaultWorkingDays(updated);
   }
 
   protected updateWeeklyWorkingHours(hours: number): void {

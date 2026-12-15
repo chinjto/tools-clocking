@@ -1,0 +1,269 @@
+<header class="month-header">
+  <div class="month-period">
+    <div class="month-navigation">
+      <button
+        type="button"
+        class="nav-button"
+        aria-label="Previous month"
+        (click)="previousMonth.emit()">
+        ‹
+      </button>
+
+      <h2>{{ month() | date:'MMMM yyyy' }}</h2>
+
+      <button
+        type="button"
+        class="nav-button"
+        aria-label="Next month"
+        (click)="nextMonth.emit()">
+        ›
+      </button>
+    </div>
+
+    <span class="month-dates">
+      {{ report().period.start | date:'d MMM yyyy' }}
+      –
+      {{ report().period.end | date:'d MMM yyyy' }}
+    </span>
+
+    @if (!isCurrentMonth()) {
+    <button
+      type="button"
+      class="current-month-button"
+      (click)="currentMonth.emit()">
+      ↩ Current month
+    </button>
+    }
+
+    <button
+      type="button"
+      class="configuration-button"
+      (click)="openConfiguration()">
+      Monthly configuration
+    </button>
+  </div>
+
+  <div class="month-summary">
+    <div class="metric">
+      <span class="metric-label">Worked</span>
+      <strong>{{ report().actualMinutes | duration }}</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Scheduled</span>
+      <strong>{{ report().scheduledMinutes | duration }}</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Contract</span>
+      <strong>{{ report().contractualMinutes | duration }}</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Worked balance</span>
+      <strong
+        [class.positive]="actualDifference() > 0"
+        [class.negative]="actualDifference() < 0">
+        {{ actualDifference() | duration:true }}
+      </strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Projected total</span>
+      <strong>{{ report().projectedMinutes | duration }}</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Projected balance</span>
+      <strong
+        [class.positive]="projectedDifference() > 0"
+        [class.negative]="projectedDifference() < 0">
+        {{ projectedDifference() | duration:true }}
+      </strong>
+    </div>
+
+    <div class="month-progress">
+      <div
+        class="progress-track"
+        role="img"
+        [attr.aria-label]="
+          'Worked: ' + (report().actualMinutes | duration) +
+          ', Projected: ' + (report().projectedMinutes | duration) +
+          ', Contract: ' + (report().contractualMinutes | duration)
+        ">
+        <div
+          class="progress-projected"
+          [style.width.%]="projectedProgressWidth()">
+        </div>
+        <div
+          class="progress-actual"
+          [style.width.%]="actualProgressWidth()">
+        </div>
+        <div
+          class="progress-contract"
+          [style.left.%]="contractProgressPosition()">
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-legend">
+      <span class="legend-actual">Worked</span>
+      <span class="legend-projected">Projected</span>
+      <span class="legend-contract">Contract</span>
+    </div>
+  </div>
+</header>
+
+@if (report().warnings.length) {
+<div class="coverage-warnings" role="status">
+  @for (warning of report().warnings; track $index) {
+  <p>{{ warning.message }}</p>
+  }
+</div>
+}
+
+<section class="weekly-breakdown" aria-labelledby="weekly-breakdown-title">
+  <h2 id="weekly-breakdown-title">Weekly breakdown</h2>
+
+  <div class="weeks">
+    @for (week of report().weeks; track week.weekStart) {
+    <button
+      type="button"
+      class="week-summary"
+      (click)="weekSelected.emit(week.weekStart)">
+      <span class="week-summary-heading">
+        <strong>Week {{ weekNumber(week.weekStart) }}</strong>
+        @if (week.partial) {
+        <small>Partial week</small>
+        }
+      </span>
+      <span class="week-effective-dates">
+        {{ week.effectiveStart | date:'d MMM' }}
+        –
+        {{ week.effectiveEnd | date:'d MMM yyyy' }}
+      </span>
+
+      <span class="week-statistics">
+        <span>Worked <strong>{{ week.actualMinutes | duration }}</strong></span>
+        <span>Scheduled <strong>{{ week.scheduledMinutes | duration }}</strong></span>
+        <span>Contract <strong>{{ week.contractualMinutes | duration }}</strong></span>
+        <span>Projected <strong>{{ week.projectedMinutes | duration }}</strong></span>
+        <span class="balance">
+          Actual balance
+          <strong
+            [class.positive]="week.actualMinutes > week.contractualMinutes"
+            [class.negative]="week.actualMinutes < week.contractualMinutes">
+            {{ week.actualMinutes - week.contractualMinutes | duration:true }}
+          </strong>
+        </span>
+        <span class="balance">
+          Projected balance
+          <strong
+            [class.positive]="week.projectedMinutes > week.contractualMinutes"
+            [class.negative]="week.projectedMinutes < week.contractualMinutes">
+            {{ week.projectedMinutes - week.contractualMinutes | duration:true }}
+          </strong>
+        </span>
+      </span>
+    </button>
+    }
+  </div>
+</section>
+
+<dialog
+  #configurationDialog
+  aria-labelledby="monthly-configuration-title">
+  <h2 id="monthly-configuration-title">Monthly configuration</h2>
+  <p class="configuration-period">{{ month() | date:'MMMM yyyy' }}</p>
+
+  <fieldset>
+    <legend>Monthly reporting period</legend>
+
+    <label>
+      <input
+        type="radio"
+        name="monthly-mode"
+        [checked]="!monthModeOverride()"
+        (change)="selectMode('inherited')">
+      Use Settings default
+      @if (!monthModeOverride()) {
+      <small>
+        (currently {{
+          modeLabel(settings().monthlyReportingMode ?? 'calendar-month')
+        }})
+      </small>
+      }
+    </label>
+    <label>
+      <input
+        type="radio"
+        name="monthly-mode"
+        [checked]="monthModeOverride() === 'calendar-month'"
+        (change)="selectMode('calendar-month')">
+      Calendar month
+    </label>
+    <label>
+      <input
+        type="radio"
+        name="monthly-mode"
+        [checked]="monthModeOverride() === 'full-weeks-first-day'"
+        (change)="selectMode('full-weeks-first-day')">
+      Full weeks — Monday in month
+    </label>
+    <label>
+      <input
+        type="radio"
+        name="monthly-mode"
+        [checked]="monthModeOverride() === 'full-weeks-last-day'"
+        (change)="selectMode('full-weeks-last-day')">
+      Full weeks — Sunday in month
+    </label>
+  </fieldset>
+
+  @if (report().mode === 'calendar-month' && partialWeeks().length) {
+  <section class="partial-configuration">
+    <h3>Partial-week contractual working days</h3>
+
+    @for (week of partialWeeks(); track week.weekStart) {
+    <fieldset>
+      <legend>
+        Week {{ weekNumber(week.weekStart) }}
+        — {{ week.contractualMinutes | duration }}
+      </legend>
+      <div class="weekday-options">
+        @for (weekday of weekdays; track weekday.value) {
+        <label>
+          <input
+            type="checkbox"
+            [checked]="weekWorkingDays(week).includes(weekday.value)"
+            [disabled]="
+              weekWorkingDays(week).length === 1
+              && weekWorkingDays(week).includes(weekday.value)
+            "
+            (change)="toggleWeekday(week, weekday.value)">
+          {{ weekday.label }}
+        </label>
+        }
+      </div>
+      <small>
+        This boundary-week setting is shared with the adjacent calendar month.
+      </small>
+      @if (hasWeekOverride(week)) {
+      <button
+        type="button"
+        class="restore-button"
+        (click)="restoreWeekDefaults(week)">
+        Restore default working days
+      </button>
+      } @else {
+      <small class="inherited">Using default working days.</small>
+      }
+    </fieldset>
+    }
+  </section>
+  }
+
+  <div class="dialog-actions">
+    <button
+      type="button"
+      class="primary"
+      (click)="closeConfiguration()">
+      Done
+    </button>
+  </div>
+</dialog>
