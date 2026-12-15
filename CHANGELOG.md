@@ -1,8 +1,26 @@
 # Changelog
 
+## v1.1.2
+
+- Merge tag 'v0.3.0'
+- Merge tag 'v0.4.0'
+- Merge tag 'v0.5.0'
+- Merge tag 'v0.6.0'
+- Merge tag 'v0.7.0'
+- Merge tag 'v0.8.0'
+- Merge tag 'v0.9.0'
+- Merge tag 'v1.0.0'
+- Merge tag 'v1.1.0'
+- Merge tag 'v1.1.1'
+- Initial plan
+- fix: refresh statistics after clock-out
+- test: verify quick clock state
+- docs(agents): Introduce repository-wide Copilot instructions
+
 ## v1.1.1
 
 - fix(seo): Fix social preview image availability
+- chore(changelog): Publish v1.1.1
 
 ## v1.1.0
 
