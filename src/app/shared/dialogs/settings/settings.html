@@ -1,6 +1,12 @@
 <dialog #dialog aria-labelledby="settings-title">
   <h2 id="settings-title">
-    {{ pendingImport() ? 'Import data' : 'Settings' }}
+    {{
+      pendingImport()
+        ? 'Import data'
+        : resetConfirmation()
+          ? 'Reset all data'
+          : 'Settings'
+    }}
   </h2>
 
   @if (pendingImport(); as data) {
@@ -94,6 +100,43 @@
       (click)="confirmImport()"
     >
       Import
+    </button>
+  </div>
+  } @else if (resetConfirmation()) {
+  <p class="reset-warning">
+    This permanently deletes all Clocking settings, weekly contracts,
+    planning and clocking records stored in this browser.
+  </p>
+
+  <p class="reset-note">
+    Data belonging to other applications will not be affected.
+    You can export a backup before continuing.
+  </p>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="backup-action"
+      (click)="exportData()"
+    >
+      Export backup
+    </button>
+  </div>
+
+  <div class="actions">
+    <button
+      type="button"
+      (click)="cancelReset()"
+    >
+      Cancel
+    </button>
+
+    <button
+      type="button"
+      class="danger"
+      (click)="confirmReset()"
+    >
+      Reset all data
     </button>
   </div>
   } @else {
@@ -196,6 +239,15 @@
         {{ importLoading() ? 'Reading...' : 'Import data' }}
       </button>
     </div>
+
+    <button
+      type="button"
+      class="destructive-action"
+      (click)="requestReset()"
+    >
+      Reset all data
+    </button>
+
     @if (importSuccess()) {
     <p class="import-success" role="status">
       Data imported successfully.

@@ -53,4 +53,7 @@
   (planningSelected)="copyPlanning($event)"
 />
 
-<dialog-settings #settingsDialog />
+<dialog-settings
+  #settingsDialog
+  (dataReset)="planningMode.set(false); goToCurrentWeek()"
+/>

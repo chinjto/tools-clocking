@@ -110,6 +110,16 @@ button {
       background: var(--color-primary-hover);
     }
   }
+
+  &.danger {
+    background: var(--color-danger);
+    color: white;
+    border-color: var(--color-danger);
+
+    &:hover:not(:disabled) {
+      background: var(--color-danger, #dc2626);
+    }
+  }
 }
 
 .data-management {
@@ -143,6 +153,32 @@ button {
   button {
     flex: 1;
   }
+}
+
+.destructive-action {
+  margin-top: var(--spacing-sm);
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+
+  &:hover:not(:disabled) {
+    background: var(--color-danger-soft);
+  }
+}
+
+.reset-warning,
+.reset-note {
+  margin-top: var(--spacing-md);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.reset-warning {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.reset-note {
+  color: var(--color-text-muted);
 }
 
 .import-summary {
