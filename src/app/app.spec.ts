@@ -2,17 +2,16 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import { App } from './app';
-import {StorageService} from './business/services/storage';
 import {SettingsDialog} from './shared/dialogs/settings/settings';
 import {getWeekStart} from './shared/utils/date.utils';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideZonelessChangeDetection()]
     }).compileComponents();
-    TestBed.inject(StorageService).reset();
   });
 
   it('should create the app', () => {
@@ -28,11 +27,54 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Clocking');
   });
 
+  it('displays the onboarding dialog on first use', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    const onboardingDialog = element.querySelector(
+      'dialog-onboarding dialog'
+    ) as HTMLDialogElement | null;
+
+    expect(onboardingDialog?.open).toBeTrue();
+    expect(
+      onboardingDialog?.querySelector('h2')?.textContent
+    ).toContain('Welcome to Clocking!');
+    expect(
+      onboardingDialog?.querySelector('button')?.textContent?.trim()
+    ).toBe('Get started');
+  });
+
+  it('does not display onboarding for existing users', async () => {
+    localStorage.setItem('tool-clocking:settings', JSON.stringify({
+      weeklyWorkingMinutes: 2100,
+      clockingRounding: 'none'
+    }));
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    const onboardingDialog = element.querySelector(
+      'dialog-onboarding dialog'
+    ) as HTMLDialogElement | null;
+
+    expect(onboardingDialog?.open).toBeFalse();
+  });
+
   it('refreshes statistics immediately after clocking out', () => {
     jasmine.clock().install();
     jasmine.clock().mockDate(new Date(2025, 0, 6, 9, 0));
 
     try {
+      localStorage.setItem('tool-clocking:settings', JSON.stringify({
+        weeklyWorkingMinutes: 2100,
+        clockingRounding: 'none'
+      }));
       const fixture = TestBed.createComponent(App);
       fixture.detectChanges();
       const element = fixture.nativeElement as HTMLElement;
@@ -71,6 +113,10 @@ describe('App', () => {
     jasmine.clock().mockDate(new Date(2025, 0, 8, 9, 0));
 
     try {
+      localStorage.setItem('tool-clocking:settings', JSON.stringify({
+        weeklyWorkingMinutes: 2100,
+        clockingRounding: 'none'
+      }));
       const fixture = TestBed.createComponent(App);
       const app = fixture.componentInstance;
       fixture.detectChanges();
@@ -95,6 +141,9 @@ describe('App', () => {
       expect(app['planningMode']()).toBeFalse();
       expect(app['week']().days.every(day => day.slots.length === 0))
         .toBeTrue();
+      expect(
+        element.querySelector<HTMLDialogElement>('dialog-onboarding dialog')?.open
+      ).toBeTrue();
     } finally {
       jasmine.clock().uninstall();
     }
