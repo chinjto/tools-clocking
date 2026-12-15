@@ -1,6 +1,102 @@
 <dialog #dialog aria-labelledby="settings-title">
-  <h2 id="settings-title">Settings</h2>
+  <h2 id="settings-title">
+    {{ pendingImport() ? 'Import data' : 'Settings' }}
+  </h2>
 
+  @if (pendingImport(); as data) {
+  <div class="import-summary">
+    <div>
+      <span>Application version</span>
+      <strong>{{ data.appVersion }}</strong>
+    </div>
+
+    <div>
+      <span>Schema version</span>
+      <strong>{{ data.schemaVersion }}</strong>
+    </div>
+
+    <div>
+      <span>Weeks</span>
+      <strong>{{ data.weeks.length }}</strong>
+    </div>
+  </div>
+
+  <fieldset class="import-modes">
+    <legend>Import mode</legend>
+
+    <label
+      class="import-option"
+      [class.selected]="importMode() === 'replace'"
+    >
+      <input
+        type="radio"
+        name="import-mode"
+        [checked]="importMode() === 'replace'"
+        (change)="selectImportMode('replace')"
+      />
+
+      <div>
+        <strong>Replace all data</strong>
+
+        <small>
+          Replace all existing weeks and settings
+          with the imported data.
+        </small>
+      </div>
+    </label>
+
+    <label
+      class="import-option"
+      [class.selected]="importMode() === 'merge'"
+    >
+      <input
+        type="radio"
+        name="import-mode"
+        [checked]="importMode() === 'merge'"
+        (change)="selectImportMode('merge')"
+      />
+
+      <div>
+        <strong>Merge weeks</strong>
+
+        <small>
+          Keep local settings and weeks not included
+          in the file. Imported weeks overwrite
+          matching weeks.
+        </small>
+      </div>
+    </label>
+  </fieldset>
+
+  <p class="import-warning">
+    @if (importMode() === 'replace') {
+    All existing local data will be replaced.
+    } @else {
+    Existing weeks matching imported weeks
+    will be overwritten.
+    }
+
+    This action cannot be undone.
+    Export your current data first if needed.
+  </p>
+
+  <div class="actions">
+    <button
+      type="button"
+      (click)="cancelImport()"
+    >
+      Cancel
+    </button>
+
+    <button
+      type="button"
+      class="primary"
+      (click)="confirmImport()"
+    >
+      Import
+    </button>
+  </div>
+  } @else {
   <div class="settings-field">
     <label>Default weekly working hours</label>
 
@@ -65,6 +161,48 @@
     </small>
   </div>
 
+  <section
+    class="data-management"
+    aria-labelledby="data-management-title"
+  >
+    <h3 id="data-management-title">
+      Data management
+    </h3>
+
+    <small>
+      Back up your settings, planning and clocking data,
+      or transfer them to another device.
+    </small>
+
+    <div class="data-management-actions">
+      <button
+        type="button"
+        (click)="exportData()"
+      >
+        Export data
+      </button>
+      <input
+        #importFile
+        type="file"
+        accept=".json,application/json"
+        hidden
+        (change)="selectImportFile(importFile)"
+      />
+      <button
+        type="button"
+        [disabled]="importLoading()"
+        (click)="importFile.click()"
+      >
+        {{ importLoading() ? 'Reading...' : 'Import data' }}
+      </button>
+    </div>
+    @if (importSuccess()) {
+    <p class="import-success" role="status">
+      Data imported successfully.
+    </p>
+    }
+  </section>
+
   <div class="actions">
     <button
       type="button"
@@ -74,4 +212,11 @@
       Done
     </button>
   </div>
+  }
+
+  @if (importError(); as error) {
+  <p class="import-error" role="alert">
+    {{ error }}
+  </p>
+  }
 </dialog>

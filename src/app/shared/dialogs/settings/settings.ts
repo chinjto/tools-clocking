@@ -1,8 +1,11 @@
 import {
-  Component, computed, ElementRef, inject, viewChild
+  Component, computed, ElementRef, inject, signal, viewChild
 } from '@angular/core';
 import {SettingsService} from '../../../business/services/settings';
-import {ClockingRounding} from '../../../business/models/settings';
+import {ClockingRounding, Settings} from '../../../business/models/settings';
+import {DataManagementService} from '../../../business/services/data-management';
+import {SerializedData} from '../../../business/models/serialized-data';
+import {ImportMode} from '../../../business/models/import-mode';
 
 @Component({
   selector: 'dialog-settings',
@@ -12,6 +15,12 @@ import {ClockingRounding} from '../../../business/models/settings';
 export class SettingsDialog {
 
   private readonly settingsService = inject(SettingsService);
+  private readonly dataManagementService = inject(DataManagementService);
+  protected readonly pendingImport = signal<SerializedData | undefined>(undefined);
+  protected readonly importMode = signal<ImportMode>('replace');
+  protected readonly importError = signal<string | undefined>(undefined);
+  protected readonly importSuccess = signal(false);
+  protected readonly importLoading = signal(false);
 
   private readonly dialog =
     viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
@@ -27,10 +36,17 @@ export class SettingsDialog {
   );
 
   open(): void {
+    if (this.importLoading()) {
+      return;
+    }
+    this.cancelImport();
     this.dialog().nativeElement.showModal();
   }
 
   protected close(): void {
+    if (this.importLoading()) {
+      return;
+    }
     this.dialog().nativeElement.close();
   }
 
@@ -71,6 +87,77 @@ export class SettingsDialog {
     }
 
     this.settingsService.updateWeeklyWorkingMinutes(duration);
+  }
+
+  protected exportData(): void {
+    this.dataManagementService.exportData();
+  }
+
+  protected async selectImportFile(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+
+    input.value = '';
+
+    if (!file || this.importLoading()) {
+      return;
+    }
+
+    this.importError.set(undefined);
+    this.importSuccess.set(false);
+    this.pendingImport.set(undefined);
+    this.importLoading.set(true);
+
+    try {
+      const data = await this.dataManagementService.readData(file);
+
+      this.importMode.set('replace');
+      this.pendingImport.set(data);
+    } catch (error) {
+      this.importError.set(
+        error instanceof Error
+          ? error.message
+          : 'Unable to read the selected file.'
+      );
+    } finally {
+      this.importLoading.set(false);
+    }
+  }
+
+  protected selectImportMode(mode: ImportMode): void {
+    this.importMode.set(mode);
+    this.importError.set(undefined);
+  }
+
+  protected confirmImport(): void {
+    const data = this.pendingImport();
+
+    if (!data) {
+      return;
+    }
+
+    this.importError.set(undefined);
+
+    try {
+      this.dataManagementService.importData(
+        data,
+        this.importMode()
+      );
+
+      this.pendingImport.set(undefined);
+      this.importSuccess.set(true);
+    } catch (error) {
+      this.importError.set(
+        error instanceof Error
+          ? error.message
+          : 'Unable to import data.'
+      );
+    }
+  }
+
+  protected cancelImport(): void {
+    this.pendingImport.set(undefined);
+    this.importError.set(undefined);
+    this.importSuccess.set(false);
   }
 
 }

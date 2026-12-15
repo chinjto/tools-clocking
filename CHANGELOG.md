@@ -1,10 +1,17 @@
 # Changelog
 
+## v1.0.0
+
+- feat(storage): Introduce versioned storage metadata
+- feat(data): Add JSON data export
+- feat(data): Add JSON data import
+
 ## v0.9.0
 
 - fix(ui): Fix projection border rendering with Dark Reader
 - feat(storage): Add local persistence for user settings
 - feat(storage): Persist work weeks in local storage
+- chore(changelog): Publish v0.9.0
 
 ## v0.8.0
 
