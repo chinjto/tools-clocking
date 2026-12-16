@@ -1,18 +1,24 @@
+import {provideZonelessChangeDetection} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WorkSlot } from './work-slot';
+import { WorkSlotTile } from './work-slot';
 
-describe('WorkSlot', () => {
-  let component: WorkSlot;
-  let fixture: ComponentFixture<WorkSlot>;
+describe('WorkSlotTile', () => {
+  let component: WorkSlotTile;
+  let fixture: ComponentFixture<WorkSlotTile>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WorkSlot]
+      providers: [provideZonelessChangeDetection()],
+      imports: [WorkSlotTile]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(WorkSlot);
+    fixture = TestBed.createComponent(WorkSlotTile);
+    fixture.componentRef.setInput('slot', {
+      uuid: '10000000-0000-4000-8000-000000000001',
+      actual: {start: '', end: ''}
+    });
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

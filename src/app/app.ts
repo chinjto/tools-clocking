@@ -16,6 +16,7 @@ import {
   parseDate
 } from './shared/utils/reporting-period.utils';
 import {MonthlyReportingService} from './business/services/monthly-reporting';
+import {ThemeService} from './business/services/theme';
 
 type View = 'weekly' | 'monthly';
 
@@ -39,12 +40,14 @@ export class App {
   private readonly onboardingService = inject(OnboardingService);
   private readonly workWeekService = inject(WorkWeekService);
   private readonly monthlyReportingService = inject(MonthlyReportingService);
+  private readonly themeService = inject(ThemeService);
   private readonly onboardingDialog = viewChild(OnboardingDialog);
   protected readonly planningMode = signal(false);
   protected readonly view = signal<View>('weekly');
   protected readonly onboardingVisible = this.onboardingService.shouldShow;
 
   constructor() {
+    void this.themeService;
     afterNextRender(() => {
       if (this.onboardingVisible()) {
         this.onboardingDialog()?.open();

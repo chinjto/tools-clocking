@@ -1,18 +1,26 @@
+import {provideZonelessChangeDetection} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WorkDay } from './work-day';
+import { WorkDayTile } from './work-day';
 
-describe('WorkDay', () => {
-  let component: WorkDay;
-  let fixture: ComponentFixture<WorkDay>;
+describe('WorkDayTile', () => {
+  let component: WorkDayTile;
+  let fixture: ComponentFixture<WorkDayTile>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WorkDay]
+      providers: [provideZonelessChangeDetection()],
+      imports: [WorkDayTile]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(WorkDay);
+    fixture = TestBed.createComponent(WorkDayTile);
+    fixture.componentRef.setInput('workDay', {
+      date: '2026-12-14',
+      slots: []
+    });
+    fixture.componentRef.setInput('cumulativeDuration', 0);
+    fixture.componentRef.setInput('cumulativeScheduledDuration', 0);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

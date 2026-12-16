@@ -1,18 +1,20 @@
+import {provideZonelessChangeDetection} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CopyPlanning } from './copy-planning';
+import { CopyPlanningDialog } from './copy-planning';
 
-describe('CopyPlanning', () => {
-  let component: CopyPlanning;
-  let fixture: ComponentFixture<CopyPlanning>;
+describe('CopyPlanningDialog', () => {
+  let component: CopyPlanningDialog;
+  let fixture: ComponentFixture<CopyPlanningDialog>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CopyPlanning]
+      providers: [provideZonelessChangeDetection()],
+      imports: [CopyPlanningDialog]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(CopyPlanning);
+    fixture = TestBed.createComponent(CopyPlanningDialog);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -2,7 +2,11 @@ import {
   Component, computed, ElementRef, inject, output, signal, viewChild
 } from '@angular/core';
 import {SettingsService} from '../../../business/services/settings';
-import {ClockingRounding, Settings} from '../../../business/models/settings';
+import {
+  ClockingRounding,
+  Settings,
+  ThemePreference
+} from '../../../business/models/settings';
 import {DataManagementService} from '../../../business/services/data-management';
 import {SerializedData} from '../../../business/models/serialized-data';
 import {ImportMode} from '../../../business/models/import-mode';
@@ -72,6 +76,10 @@ export class SettingsDialog {
 
   protected updateMonthlyReportingMode(mode: MonthlyMode): void {
     this.settingsService.updateMonthlyReportingMode(mode);
+  }
+
+  protected updateThemePreference(theme: ThemePreference): void {
+    this.settingsService.updateThemePreference(theme);
   }
 
   protected toggleWorkingDay(day: Weekday): void {
