@@ -41,6 +41,28 @@
   <!-- Favicons -->
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/favicon.png">
+
+  <script>
+    (() => {
+      const key = 'tool-clocking:settings';
+      let preference = 'system';
+      try {
+        const settings = JSON.parse(localStorage.getItem(key) ?? '{}');
+        if (settings?.themePreference === 'light' || settings?.themePreference === 'dark') {
+          preference = settings.themePreference;
+        }
+      } catch {
+        preference = 'system';
+      }
+
+      const theme = preference === 'system'
+        ? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : preference;
+
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

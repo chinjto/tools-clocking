@@ -1,18 +1,27 @@
+import {provideZonelessChangeDetection} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WorkWeek } from './work-week';
+import { WorkWeekTile } from './work-week';
 
-describe('WorkWeek', () => {
-  let component: WorkWeek;
-  let fixture: ComponentFixture<WorkWeek>;
+describe('WorkWeekTile', () => {
+  let component: WorkWeekTile;
+  let fixture: ComponentFixture<WorkWeekTile>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WorkWeek]
+      providers: [provideZonelessChangeDetection()],
+      imports: [WorkWeekTile]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(WorkWeek);
+    fixture = TestBed.createComponent(WorkWeekTile);
+    fixture.componentRef.setInput('week', {
+      weeklyContract: 2100,
+      days: Array.from({length: 7}, (_, index) => ({
+        date: `2026-12-${String(index + 14).padStart(2, '0')}`,
+        slots: []
+      }))
+    });
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -20,7 +20,8 @@ describe('serialized data validator', () => {
         weeklyWorkingMinutes: 2100,
         clockingRounding: 'none',
         monthlyReportingMode: 'calendar-month',
-        defaultWorkingDays: [1, 2, 3, 4, 5]
+        defaultWorkingDays: [1, 2, 3, 4, 5],
+        themePreference: 'dark'
       },
       reportingConfiguration: {
         monthlyModeOverrides: {
@@ -41,6 +42,20 @@ describe('serialized data validator', () => {
         weeklyWorkingMinutes: 2100,
         clockingRounding: 'none',
         defaultWorkingDays: []
+      },
+      weeks: []
+    })).toBeFalse();
+  });
+
+  it('rejects invalid theme preferences', () => {
+    expect(isSerializedData({
+      appVersion: '1.2.0',
+      schemaVersion: 1,
+      exportedAt: '2026-12-15T21:14:00.000Z',
+      settings: {
+        weeklyWorkingMinutes: 2100,
+        clockingRounding: 'none',
+        themePreference: 'sepia'
       },
       weeks: []
     })).toBeFalse();

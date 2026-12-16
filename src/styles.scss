@@ -1,39 +1,74 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
 :root {
   color-scheme: light;
 
-  // Colors
-  --color-background: #f1f5f9;
-  --color-surface: #ffffff;
-  --color-border: #e2e8f0;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', var(--font-body);
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', monospace;
 
-  --color-text: #0f172a;
+  --color-background: #f5f3ef;
+  --color-surface: #fffcf7;
+  --color-border: #ddd8d0;
+  --color-text: #182536;
   --color-text-muted: #64748b;
+  --color-brand: #c94343;
+  --color-primary: #b58000;
+  --color-primary-hover: #946800;
+  --color-primary-soft: #fbf3de;
+  --color-primary-border: #d3b261;
+  --color-success: #287d50;
+  --color-success-soft: #ddf6e8;
+  --color-danger: #c94343;
+  --color-danger-soft: #fde9e9;
+  --color-warning: #9a5b00;
+  --color-warning-soft: #ffefcf;
 
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-soft: #eff6ff;
-  --color-primary-border: #bfdbfe;
-
-  --color-success: #15803d;
-  --color-success-soft: #dcfce7;
-
-  --color-danger: #dc2626;
-  --color-danger-soft: #fee2e2;
-
-  // Spacing
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 32px;
 
-  // Radius
-  --radius-sm: 6px;
+  --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
 
-  // Shadows
-  --shadow-sm: 0 1px 3px rgb(0 0 0 / 8%);
+  --border-default: 1px solid var(--color-border);
+  --shadow-sm: 0 1px 3px rgb(24 37 54 / 10%);
+  --shadow-md: 0 8px 24px rgb(24 37 54 / 12%);
+
+  --transition-default: 150ms ease;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: #081528;
+  --color-surface: #122238;
+  --color-border: #263950;
+  --color-text: #f5f3ef;
+  --color-text-muted: #94a3b8;
+  --color-brand: #ff6b6b;
+  --color-primary: #00a6b5;
+  --color-primary-hover: #028896;
+  --color-primary-soft: #0f3448;
+  --color-primary-border: #2b7882;
+  --color-success: #4ade80;
+  --color-success-soft: #173d2d;
+  --color-danger: #ef4444;
+  --color-danger-soft: #422126;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #42371c;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%);
+  --shadow-md: 0 10px 24px rgb(0 0 0 / 38%);
 }
 
 *,
@@ -46,9 +81,15 @@ body {
   margin: 0;
   background: var(--color-background);
   color: var(--color-text);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
 }
 
 h1,
@@ -59,7 +100,8 @@ p {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
@@ -67,11 +109,10 @@ input {
 button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-
   transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
+    background-color var(--transition-default),
+    color var(--transition-default),
+    border-color var(--transition-default);
 }
 
 button:disabled {
@@ -90,7 +131,11 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

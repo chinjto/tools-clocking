@@ -205,6 +205,27 @@
   </div>
 
   <div class="settings-field">
+    <label for="theme-preference">
+      Theme
+    </label>
+
+    <select
+      #themePreference
+      id="theme-preference"
+      [value]="settings().themePreference ?? 'system'"
+      (change)="updateThemePreference($any(themePreference.value))"
+    >
+      <option value="system">System</option>
+      <option value="light">Light — Kyoto Paper</option>
+      <option value="dark">Dark — Tokyo Midnight</option>
+    </select>
+
+    <small>
+      System follows your operating system preference.
+    </small>
+  </div>
+
+  <div class="settings-field">
     <label for="monthly-reporting-mode">
       Monthly reporting period
     </label>

@@ -59,7 +59,8 @@ describe('DataManagementService', () => {
       weeklyWorkingMinutes: 35 * 60,
       clockingRounding: 'none',
       monthlyReportingMode: 'calendar-month',
-      defaultWorkingDays: [1, 2, 3, 4, 5]
+      defaultWorkingDays: [1, 2, 3, 4, 5],
+      themePreference: 'system'
     });
     expect(weeks.getWeeks()).toEqual([]);
     expect(reporting.configuration()).toEqual({

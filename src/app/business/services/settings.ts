@@ -1,5 +1,9 @@
 import {effect, inject, Injectable, signal} from '@angular/core';
-import {ClockingRounding, Settings} from '../models/settings';
+import {
+  ClockingRounding,
+  Settings,
+  ThemePreference
+} from '../models/settings';
 import {
   DEFAULT_WORKING_DAYS,
   isWeekdays,
@@ -18,7 +22,8 @@ export class SettingsService {
     weeklyWorkingMinutes: 35 * 60,
     clockingRounding: 'none',
     monthlyReportingMode: 'calendar-month',
-    defaultWorkingDays: DEFAULT_WORKING_DAYS
+    defaultWorkingDays: DEFAULT_WORKING_DAYS,
+    themePreference: 'system'
   };
 
   private readonly state = signal<Settings>(
@@ -41,7 +46,13 @@ export class SettingsService {
       ...settings,
       defaultWorkingDays: isWeekdays(settings?.defaultWorkingDays)
         ? [...settings.defaultWorkingDays]
-        : [...this.defaultSettings.defaultWorkingDays]
+        : [...this.defaultSettings.defaultWorkingDays],
+      themePreference:
+        settings?.themePreference === 'light'
+        || settings?.themePreference === 'dark'
+        || settings?.themePreference === 'system'
+          ? settings.themePreference
+          : this.defaultSettings.themePreference
     };
   }
 
@@ -78,6 +89,13 @@ export class SettingsService {
     this.state.update(settings => ({
       ...settings,
       defaultWorkingDays: [...workingDays]
+    }));
+  }
+
+  updateThemePreference(themePreference: ThemePreference): void {
+    this.state.update(settings => ({
+      ...settings,
+      themePreference
     }));
   }
 
