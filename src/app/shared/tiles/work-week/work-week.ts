@@ -1,14 +1,43 @@
 import {Component, computed, ElementRef, input, model, output, signal, viewChildren} from '@angular/core';
 import {WorkDay} from '../../../business/models/work-day';
-import {computeProjectedDuration, computeTotalDuration} from '../../utils/duration.utils';
+import {
+  computeNonWorkingDuration,
+  computeProjectedDuration,
+  computeTotalDuration
+} from '../../utils/duration.utils';
 import {WorkWeek} from '../../../business/models/work-week';
 import {WorkDayTile} from '../work-day/work-day';
 import {DatePipe} from '@angular/common';
 import {DurationPipe} from '../../pipes/duration-pipe';
+import {DayWarningType, getDayWarning} from '../../utils/day-status.utils';
+import {NonWorkingPeriodType} from '../../../business/models/non-working-period';
+import {
+  LucideAlertTriangle,
+  LucideBedSingle,
+  LucideCalendar,
+  LucideClockAlert,
+  LucideHeartPulse,
+  LucideInfo,
+  LucidePartyPopper,
+  LucidePlaneTakeoff
+} from '@lucide/angular';
+import {DAY_WARNING_ICONS} from '../../constants/non-working-icons';
 
 @Component({
   selector: 'tile-work-week',
-  imports: [WorkDayTile, DatePipe, DurationPipe],
+  imports: [
+    WorkDayTile,
+    DatePipe,
+    DurationPipe,
+    LucideBedSingle,
+    LucidePlaneTakeoff,
+    LucideHeartPulse,
+    LucideCalendar,
+    LucidePartyPopper,
+    LucideInfo,
+    LucideAlertTriangle,
+    LucideClockAlert
+  ],
   templateUrl: './work-week.html',
   styleUrl: './work-week.scss',
 })
@@ -80,18 +109,47 @@ export class WorkWeekTile {
     )
   );
 
+  protected readonly weeklyAbsenceDuration = computed(() =>
+    this.days().reduce(
+      (total, day) =>
+        total + computeNonWorkingDuration(
+          (day.nonWorkingPeriods ?? []).filter(
+            period => period.type !== 'Rest'
+          )
+        ),
+      0
+    )
+  );
+
+  protected readonly weeklyContractAdjustment = computed(() =>
+    this.days().reduce(
+      (total, day) =>
+        total + (day.nonWorkingPeriods ?? []).reduce(
+          (adjustment, period) =>
+            adjustment + period.contractualAdjustmentMinutes,
+          0
+        ),
+      0
+    )
+  );
+
+  protected readonly adjustedWeeklyContract = computed(() =>
+    Math.max(0, this.weeklyContract() - this.weeklyContractAdjustment())
+  );
+
   protected readonly weeklyDifference = computed(() =>
-    this.weeklyDuration() - this.weeklyContract()
+    this.weeklyDuration() - this.adjustedWeeklyContract()
   );
 
   protected readonly weeklyProjectedDifference = computed(() =>
-    this.weeklyProjectedDuration() - this.weeklyContract()
+    this.weeklyProjectedDuration() - this.adjustedWeeklyContract()
   );
 
   protected readonly progressScale = computed(() =>
     Math.max(
       1,
       this.weeklyContract(),
+      this.adjustedWeeklyContract(),
       this.weeklyDuration(),
       this.weeklyProjectedDuration()
     )
@@ -106,7 +164,7 @@ export class WorkWeekTile {
   );
 
   protected readonly contractProgressPosition = computed(() =>
-    this.weeklyContract() / this.progressScale() * 100
+    this.adjustedWeeklyContract() / this.progressScale() * 100
   );
 
   private readonly workDayTiles = viewChildren(
@@ -125,6 +183,14 @@ export class WorkWeekTile {
 
   protected readonly isCurrentWeek = computed(() =>
     this.days().some(day => day.date === this.today())
+  );
+  protected readonly dayWarnings = computed(() =>
+    new Map(
+      this.days().map(day => [
+        day.date,
+        getDayWarning(day, this.today())
+      ])
+    )
   );
 
   protected updateContractHours(hours: number): void {
@@ -154,6 +220,21 @@ export class WorkWeekTile {
       ...week,
       weeklyContract: duration
     }));
+  }
+
+  protected warningFor(day: WorkDay): DayWarningType | null {
+    return this.dayWarnings().get(day.date) ?? null;
+  }
+
+  protected warningLabel(day: WorkDay): string {
+    const warning = this.warningFor(day);
+    return warning ? DAY_WARNING_ICONS[warning].label : '';
+  }
+
+  protected nonWorkingTypes(day: WorkDay): NonWorkingPeriodType[] {
+    return Array.from(
+      new Set((day.nonWorkingPeriods ?? []).map(period => period.type))
+    );
   }
 
 }

@@ -22,6 +22,13 @@ describe('WorkDayTile', () => {
     fixture.componentRef.setInput('cumulativeDuration', 0);
     fixture.componentRef.setInput('cumulativeScheduledDuration', 0);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('workDay', {
+      date: '2026-12-07',
+      slots: [],
+      nonWorkingPeriods: []
+    });
+    fixture.componentRef.setInput('cumulativeDuration', 0);
+    fixture.componentRef.setInput('cumulativeScheduledDuration', 0);
     fixture.detectChanges();
   });
 

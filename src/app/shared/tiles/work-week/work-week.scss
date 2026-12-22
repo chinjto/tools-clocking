@@ -146,6 +146,31 @@
   }
 }
 
+.day-status-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.status-icon {
+  display: grid;
+  place-items: center;
+
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-muted);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &.warning {
+    color: var(--color-warning);
+  }
+}
+
 tile-work-day {
   flex: 1;
   min-width: 0;

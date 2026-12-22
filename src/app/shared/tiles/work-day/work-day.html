@@ -29,6 +29,116 @@
   + Add slot
 </button>
 
+<section class="non-working-periods">
+  <h4>Non-working periods</h4>
+
+  @for (period of nonWorkingPeriods(); track period.uuid) {
+  <div class="non-working-period">
+    <span
+      class="period-icon"
+      [attr.aria-label]="iconLabel(period.type)"
+      [title]="iconLabel(period.type)">
+      @switch (period.type) {
+      @case ('Rest') { <svg lucideBedSingle aria-hidden="true"></svg> }
+      @case ('PaidLeave') { <svg lucidePlaneTakeoff aria-hidden="true"></svg> }
+      @case ('SickLeave') { <svg lucideHeartPulse aria-hidden="true"></svg> }
+      @case ('UnpaidLeave') { <svg lucideCalendar aria-hidden="true"></svg> }
+      @case ('PublicHoliday') { <svg lucidePartyPopper aria-hidden="true"></svg> }
+      @default { <svg lucideInfo aria-hidden="true"></svg> }
+      }
+    </span>
+
+    <select
+      [ngModel]="period.type"
+      [ngModelOptions]="{standalone: true}"
+      (ngModelChange)="updateNonWorkingPeriod(period.uuid, {type: $event})">
+      @for (type of nonWorkingTypes; track type.value) {
+      <option [value]="type.value">{{ type.label }}</option>
+      }
+    </select>
+
+    <label>
+      <input
+        type="checkbox"
+        [checked]="period.fullDay"
+        (change)="updateNonWorkingPeriod(period.uuid, {
+          fullDay: $any($event.target).checked,
+          timeSlot: $any($event.target).checked ? undefined : period.timeSlot
+        })">
+      Full day
+    </label>
+
+    @if (!period.fullDay) {
+    <input
+      type="time"
+      aria-label="Non-working period start"
+      [ngModel]="period.timeSlot?.start"
+      [ngModelOptions]="{standalone: true}"
+      (ngModelChange)="updateNonWorkingPeriod(period.uuid, {
+        timeSlot: {start: $event, end: period.timeSlot?.end ?? ''}
+      })"
+    >
+    <input
+      type="time"
+      aria-label="Non-working period end"
+      [ngModel]="period.timeSlot?.end"
+      [ngModelOptions]="{standalone: true}"
+      (ngModelChange)="updateNonWorkingPeriod(period.uuid, {
+        timeSlot: {start: period.timeSlot?.start ?? '', end: $event}
+      })"
+    >
+    }
+
+    <label>
+      Duration (min)
+      <input
+        type="number"
+        min="0"
+        [ngModel]="period.durationMinutes"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="updateNonWorkingPeriod(period.uuid, {
+          durationMinutes: $event === '' || $event === null ? null : +$event
+        })"
+      >
+    </label>
+
+    <label>
+      Contract adjustment (min)
+      <input
+        type="number"
+        min="0"
+        [ngModel]="period.contractualAdjustmentMinutes"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="updateNonWorkingPeriod(period.uuid, {
+          contractualAdjustmentMinutes: +$event || 0
+        })"
+      >
+    </label>
+
+    <button
+      class="remove-slot"
+      type="button"
+      aria-label="Remove non-working period"
+      (click)="removeNonWorkingPeriod(period.uuid)">
+      ×
+    </button>
+  </div>
+  } @empty {
+  <p class="empty-state">No non-working periods</p>
+  }
+
+  <div class="period-actions">
+    @for (type of nonWorkingTypes; track type.value) {
+    <button
+      type="button"
+      class="add-slot"
+      (click)="addNonWorkingPeriod(type.value)">
+      + {{ type.label }}
+    </button>
+    }
+  </div>
+</section>
+
 <div class="day-footer">
   <div class="duration-row">
     <span>Daily duration</span>

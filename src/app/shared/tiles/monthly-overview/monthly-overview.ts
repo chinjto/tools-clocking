@@ -22,10 +22,11 @@ import {
   Weekday
 } from '../../../business/models/reporting-configuration';
 import {MonthlyWeekReport} from '../../../business/models/monthly-report';
+import {LucideAlertTriangle, LucideClockAlert} from '@lucide/angular';
 
 @Component({
   selector: 'tile-monthly-overview',
-  imports: [DatePipe, DurationPipe],
+  imports: [DatePipe, DurationPipe, LucideAlertTriangle, LucideClockAlert],
   templateUrl: './monthly-overview.html',
   styleUrl: './monthly-overview.scss'
 })
@@ -79,17 +80,17 @@ export class MonthlyOverviewTile {
     this.report().weeks.filter(week => week.partial)
   );
   protected readonly actualDifference = computed(() =>
-    this.report().actualMinutes - this.report().contractualMinutes
+    this.report().actualMinutes - this.report().adjustedContractualMinutes
   );
   protected readonly projectedDifference = computed(() =>
-    this.report().projectedMinutes - this.report().contractualMinutes
+    this.report().projectedMinutes - this.report().adjustedContractualMinutes
   );
   protected readonly progressScale = computed(() =>
     Math.max(
       1,
       this.report().actualMinutes,
       this.report().projectedMinutes,
-      this.report().contractualMinutes
+      this.report().adjustedContractualMinutes
     )
   );
   protected readonly actualProgressWidth = computed(() =>
@@ -99,7 +100,7 @@ export class MonthlyOverviewTile {
     this.report().projectedMinutes / this.progressScale() * 100
   );
   protected readonly contractProgressPosition = computed(() =>
-    this.report().contractualMinutes / this.progressScale() * 100
+    this.report().adjustedContractualMinutes / this.progressScale() * 100
   );
   protected readonly isCurrentMonth = computed(() => {
     const current = new Date();

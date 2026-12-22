@@ -53,14 +53,51 @@ function isWorkSlot(value: unknown): boolean {
     && (
       value['actual'] === undefined
       || isTimeSlot(value['actual'])
+    )
+    && (
+      value['cancelled'] === undefined
+      || typeof value['cancelled'] === 'boolean'
     );
+}
+
+function isNonWorkingType(value: unknown): boolean {
+  return value === 'Rest'
+    || value === 'PaidLeave'
+    || value === 'SickLeave'
+    || value === 'UnpaidLeave'
+    || value === 'PublicHoliday'
+    || value === 'OtherAbsence';
+}
+
+function isNonWorkingPeriod(value: unknown): boolean {
+  return isObject(value)
+    && typeof value['uuid'] === 'string'
+    && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value['uuid'])
+    && isNonWorkingType(value['type'])
+    && typeof value['fullDay'] === 'boolean'
+    && (
+      value['timeSlot'] === undefined
+      || isTimeSlot(value['timeSlot'])
+    )
+    && (
+      value['durationMinutes'] === null
+      || isDuration(value['durationMinutes'])
+    )
+    && isDuration(value['contractualAdjustmentMinutes']);
 }
 
 function isWorkDay(value: unknown): boolean {
   return isObject(value)
     && isDate(value['date'])
     && Array.isArray(value['slots'])
-    && value['slots'].every(isWorkSlot);
+    && value['slots'].every(isWorkSlot)
+    && (
+      value['nonWorkingPeriods'] === undefined
+      || (
+        Array.isArray(value['nonWorkingPeriods'])
+        && value['nonWorkingPeriods'].every(isNonWorkingPeriod)
+      )
+    );
 }
 
 function isWorkWeek(value: unknown): boolean {
@@ -169,6 +206,16 @@ export function isSerializedData(
     for (const day of week.days) {
       for (const slot of day.slots) {
         const uuid = slot.uuid.toLowerCase();
+
+        if (slotIds.has(uuid)) {
+          return false;
+        }
+
+        slotIds.add(uuid);
+      }
+
+      for (const period of day.nonWorkingPeriods ?? []) {
+        const uuid = period.uuid.toLowerCase();
 
         if (slotIds.has(uuid)) {
           return false;

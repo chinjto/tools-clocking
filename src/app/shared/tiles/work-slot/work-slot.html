@@ -35,6 +35,16 @@
         {{ scheduledDuration() | duration }}
       </span>
   }
+
+  @if (planningMode()) {
+  <label class="slot-cancelled">
+    <input
+      type="checkbox"
+      [checked]="slot().cancelled ?? false"
+      (change)="updateCancelled($any($event.target).checked)">
+    Cancelled
+  </label>
+  }
 </div>
 }
 

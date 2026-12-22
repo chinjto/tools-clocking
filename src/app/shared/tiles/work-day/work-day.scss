@@ -163,3 +163,53 @@
     font-weight: 400;
   }
 }
+
+.non-working-periods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.non-working-period {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--spacing-xs);
+  align-items: center;
+
+  padding: var(--spacing-xs);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  input,
+  select {
+    min-height: 32px;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+}
+
+.period-icon {
+  display: grid;
+  place-items: center;
+
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-muted);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.period-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--spacing-xs);
+}

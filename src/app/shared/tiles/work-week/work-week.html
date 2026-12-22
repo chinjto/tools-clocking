@@ -95,6 +95,21 @@
       }
     </div>
 
+    <div class="metric">
+      <span class="metric-label">Adjustment</span>
+      <strong>{{ weeklyContractAdjustment() | duration }}</strong>
+    </div>
+
+    <div class="metric">
+      <span class="metric-label">Adjusted contract</span>
+      <strong>{{ adjustedWeeklyContract() | duration }}</strong>
+    </div>
+
+    <div class="metric">
+      <span class="metric-label">Absence</span>
+      <strong>{{ weeklyAbsenceDuration() | duration }}</strong>
+    </div>
+
     <div class="week-projection">
       <div class="metric">
         <span class="metric-label">Projected total</span>
@@ -118,7 +133,7 @@
         [attr.aria-label]="
         'Worked: ' + (weeklyDuration() | duration) +
         ', Projected: ' + (weeklyProjectedDuration() | duration) +
-        ', Contract: ' + (weeklyContract() | duration)
+        ', Adjusted contract: ' + (adjustedWeeklyContract() | duration)
       ">
 
         <div
@@ -158,6 +173,39 @@
       </h3>
       <span>{{ day.date | date:'dd/MM' }}</span>
     </header>
+
+    @if (nonWorkingTypes(day).length || warningFor(day)) {
+    <div class="day-status-icons">
+      @for (type of nonWorkingTypes(day); track type) {
+      <span class="status-icon" [title]="type" [attr.aria-label]="type">
+        @switch (type) {
+        @case ('Rest') { <svg lucideBedSingle aria-hidden="true"></svg> }
+        @case ('PaidLeave') { <svg lucidePlaneTakeoff aria-hidden="true"></svg> }
+        @case ('SickLeave') { <svg lucideHeartPulse aria-hidden="true"></svg> }
+        @case ('UnpaidLeave') { <svg lucideCalendar aria-hidden="true"></svg> }
+        @case ('PublicHoliday') { <svg lucidePartyPopper aria-hidden="true"></svg> }
+        @default { <svg lucideInfo aria-hidden="true"></svg> }
+        }
+      </span>
+      }
+
+      @if (warningFor(day) === 'Incomplete clocking') {
+      <span
+        class="status-icon warning"
+        [title]="warningLabel(day)"
+        [attr.aria-label]="warningLabel(day)">
+        <svg lucideClockAlert aria-hidden="true"></svg>
+      </span>
+      } @else if (warningFor(day)) {
+      <span
+        class="status-icon warning"
+        [title]="warningLabel(day)"
+        [attr.aria-label]="warningLabel(day)">
+        <svg lucideAlertTriangle aria-hidden="true"></svg>
+      </span>
+      }
+    </div>
+    }
 
     <tile-work-day
       [workDay]="day"

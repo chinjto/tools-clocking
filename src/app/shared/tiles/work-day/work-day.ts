@@ -4,10 +4,34 @@ import {computeTotalDuration} from '../../utils/duration.utils';
 import {DurationPipe} from '../../pipes/duration-pipe';
 import {WorkSlotTile} from '../work-slot/work-slot';
 import {WorkDay} from '../../../business/models/work-day';
+import {
+  NonWorkingPeriod,
+  NonWorkingPeriodType
+} from '../../../business/models/non-working-period';
+import {
+  LucideBedSingle,
+  LucideCalendar,
+  LucideHeartPulse,
+  LucideInfo,
+  LucidePartyPopper,
+  LucidePlaneTakeoff
+} from '@lucide/angular';
+import {FormsModule} from '@angular/forms';
+import {NON_WORKING_PERIOD_ICONS} from '../../constants/non-working-icons';
 
 @Component({
   selector: 'tile-work-day',
-  imports: [DurationPipe, WorkSlotTile],
+  imports: [
+    DurationPipe,
+    WorkSlotTile,
+    FormsModule,
+    LucideBedSingle,
+    LucidePlaneTakeoff,
+    LucideHeartPulse,
+    LucideCalendar,
+    LucidePartyPopper,
+    LucideInfo
+  ],
   templateUrl: './work-day.html',
   styleUrl: './work-day.scss',
 })
@@ -19,6 +43,15 @@ export class WorkDayTile {
   readonly planningMode = input<boolean>(false);
 
   protected readonly slots = computed(() => this.workDay().slots);
+  protected readonly nonWorkingPeriods = computed(() =>
+    this.workDay().nonWorkingPeriods ?? []
+  );
+  protected readonly nonWorkingTypes = (
+    Object.keys(NON_WORKING_PERIOD_ICONS) as NonWorkingPeriodType[]
+  ).map(type => ({
+    value: type,
+    label: NON_WORKING_PERIOD_ICONS[type].label
+  }));
 
   protected addSlot(): void {
     this.workDay.update(day => ({
@@ -59,5 +92,57 @@ export class WorkDayTile {
   protected readonly dailyScheduledDuration = computed(() =>
     computeTotalDuration(this.slots().flatMap(slot => slot.scheduled))
   );
+
+  protected addNonWorkingPeriod(type: NonWorkingPeriodType): void {
+    const defaultDuration = type === 'Rest'
+      ? 0
+      : this.dailyScheduledDuration() > 0
+        ? this.dailyScheduledDuration()
+        : null;
+
+    this.workDay.update(day => ({
+      ...day,
+      nonWorkingPeriods: [
+        ...(day.nonWorkingPeriods ?? []),
+        {
+          uuid: crypto.randomUUID(),
+          type,
+          fullDay: true,
+          durationMinutes: defaultDuration,
+          contractualAdjustmentMinutes: 0
+        }
+      ]
+    }));
+  }
+
+  protected updateNonWorkingPeriod(
+    uuid: string,
+    update: Partial<NonWorkingPeriod>
+  ): void {
+    this.workDay.update(day => ({
+      ...day,
+      nonWorkingPeriods: (day.nonWorkingPeriods ?? []).map(period =>
+        period.uuid === uuid
+          ? {
+            ...period,
+            ...update
+          }
+          : period
+      )
+    }));
+  }
+
+  protected removeNonWorkingPeriod(uuid: string): void {
+    this.workDay.update(day => ({
+      ...day,
+      nonWorkingPeriods: (day.nonWorkingPeriods ?? []).filter(period =>
+        period.uuid !== uuid
+      )
+    }));
+  }
+
+  protected iconLabel(type: NonWorkingPeriodType): string {
+    return NON_WORKING_PERIOD_ICONS[type]?.label ?? 'Non-working period';
+  }
 
 }

@@ -19,6 +19,7 @@ import {
   parseDate
 } from '../../shared/utils/reporting-period.utils';
 import {
+  computeNonWorkingDuration,
   computeProjectedDuration,
   computeTotalDuration
 } from '../../shared/utils/duration.utils';
@@ -124,8 +125,20 @@ export function aggregateMonthlyReport(
       effectiveStart,
       effectiveEnd,
       partial,
+      originalScheduledMinutes: computeTotalDuration(
+        days.flatMap(day => day.slots.map(slot => slot.scheduled))
+      ),
       actualMinutes: computeTotalDuration(
         days.flatMap(day => day.slots.map(slot => slot.actual))
+      ),
+      absenceMinutes: days.reduce(
+        (total, day) =>
+          total + computeNonWorkingDuration(
+            (day.nonWorkingPeriods ?? []).filter(
+              period => period.type !== 'Rest'
+            )
+          ),
+        0
       ),
       scheduledMinutes: computeTotalDuration(
         days.flatMap(day => day.slots.map(slot => slot.scheduled))
@@ -142,9 +155,32 @@ export function aggregateMonthlyReport(
           effectiveEnd,
           workingDays
         )
-        : week.weeklyContract
+        : week.weeklyContract,
+      contractualAdjustmentMinutes: days.reduce(
+        (total, day) =>
+          total + (day.nonWorkingPeriods ?? []).reduce(
+            (adjustment, period) =>
+              adjustment + period.contractualAdjustmentMinutes,
+            0
+          ),
+        0
+      ),
+      adjustedContractualMinutes: 0,
+      unresolvedAbsence: days.some(day =>
+        (day.nonWorkingPeriods ?? []).some(period =>
+          period.type !== 'Rest'
+          && period.durationMinutes === null
+        )
+      )
     });
   }
+
+  reports.forEach(week => {
+    week.adjustedContractualMinutes = Math.max(
+      0,
+      week.contractualMinutes - week.contractualAdjustmentMinutes
+    );
+  });
 
   const previous = addMonths(year, month, -1);
   const next = addMonths(year, month, 1);
@@ -174,8 +210,16 @@ export function aggregateMonthlyReport(
     mode,
     weeks: reports,
     warnings,
+    originalScheduledMinutes: reports.reduce(
+      (total, week) => total + week.originalScheduledMinutes,
+      0
+    ),
     actualMinutes: reports.reduce(
       (total, week) => total + week.actualMinutes,
+      0
+    ),
+    absenceMinutes: reports.reduce(
+      (total, week) => total + week.absenceMinutes,
       0
     ),
     scheduledMinutes: reports.reduce(
@@ -189,7 +233,16 @@ export function aggregateMonthlyReport(
     contractualMinutes: reports.reduce(
       (total, week) => total + week.contractualMinutes,
       0
-    )
+    ),
+    contractualAdjustmentMinutes: reports.reduce(
+      (total, week) => total + week.contractualAdjustmentMinutes,
+      0
+    ),
+    adjustedContractualMinutes: reports.reduce(
+      (total, week) => total + week.adjustedContractualMinutes,
+      0
+    ),
+    unresolvedAbsence: reports.some(week => week.unresolvedAbsence)
   };
 }
 

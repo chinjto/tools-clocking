@@ -46,4 +46,11 @@ export class WorkSlotTile {
     }));
   }
 
+  protected updateCancelled(cancelled: boolean): void {
+    this.slot.update(slot => ({
+      ...slot,
+      cancelled
+    }));
+  }
+
 }

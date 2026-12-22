@@ -57,6 +57,18 @@
       <strong>{{ report().contractualMinutes | duration }}</strong>
     </div>
     <div class="metric">
+      <span class="metric-label">Contract adjustment</span>
+      <strong>{{ report().contractualAdjustmentMinutes | duration }}</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Adjusted contract</span>
+      <strong>{{ report().adjustedContractualMinutes | duration }}</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Absence</span>
+      <strong>{{ report().absenceMinutes | duration }}</strong>
+    </div>
+    <div class="metric">
       <span class="metric-label">Worked balance</span>
       <strong
         [class.positive]="actualDifference() > 0"
@@ -84,7 +96,7 @@
         [attr.aria-label]="
           'Worked: ' + (report().actualMinutes | duration) +
           ', Projected: ' + (report().projectedMinutes | duration) +
-          ', Contract: ' + (report().contractualMinutes | duration)
+          ', Adjusted contract: ' + (report().adjustedContractualMinutes | duration)
         ">
         <div
           class="progress-projected"
@@ -108,6 +120,15 @@
     </div>
   </div>
 </header>
+
+@if (report().unresolvedAbsence) {
+<div class="coverage-warnings" role="status">
+  <p>
+    <svg lucideAlertTriangle aria-hidden="true"></svg>
+    Unresolved absence duration may affect balance reliability.
+  </p>
+</div>
+}
 
 @if (report().warnings.length) {
 <div class="coverage-warnings" role="status">
@@ -142,23 +163,34 @@
         <span>Worked <strong>{{ week.actualMinutes | duration }}</strong></span>
         <span>Scheduled <strong>{{ week.scheduledMinutes | duration }}</strong></span>
         <span>Contract <strong>{{ week.contractualMinutes | duration }}</strong></span>
+        <span>Absence <strong>{{ week.absenceMinutes | duration }}</strong></span>
+        <span>
+          Adjusted contract
+          <strong>{{ week.adjustedContractualMinutes | duration }}</strong>
+        </span>
         <span>Projected <strong>{{ week.projectedMinutes | duration }}</strong></span>
         <span class="balance">
           Actual balance
           <strong
-            [class.positive]="week.actualMinutes > week.contractualMinutes"
-            [class.negative]="week.actualMinutes < week.contractualMinutes">
-            {{ week.actualMinutes - week.contractualMinutes | duration:true }}
+            [class.positive]="week.actualMinutes > week.adjustedContractualMinutes"
+            [class.negative]="week.actualMinutes < week.adjustedContractualMinutes">
+            {{ week.actualMinutes - week.adjustedContractualMinutes | duration:true }}
           </strong>
         </span>
         <span class="balance">
           Projected balance
           <strong
-            [class.positive]="week.projectedMinutes > week.contractualMinutes"
-            [class.negative]="week.projectedMinutes < week.contractualMinutes">
-            {{ week.projectedMinutes - week.contractualMinutes | duration:true }}
+            [class.positive]="week.projectedMinutes > week.adjustedContractualMinutes"
+            [class.negative]="week.projectedMinutes < week.adjustedContractualMinutes">
+            {{ week.projectedMinutes - week.adjustedContractualMinutes | duration:true }}
           </strong>
         </span>
+        @if (week.unresolvedAbsence) {
+        <span class="balance">
+          <svg lucideClockAlert aria-hidden="true"></svg>
+          <strong>Unresolved absence duration</strong>
+        </span>
+        }
       </span>
     </button>
     }

@@ -23,6 +23,14 @@ describe('WorkWeekTile', () => {
       }))
     });
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('week', {
+      weeklyContract: 2100,
+      days: Array.from({length: 7}, (_, index) => ({
+        date: `2026-12-${String(index + 7).padStart(2, '0')}`,
+        slots: [],
+        nonWorkingPeriods: []
+      }))
+    });
     fixture.detectChanges();
   });
 

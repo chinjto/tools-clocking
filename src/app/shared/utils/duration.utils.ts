@@ -1,5 +1,6 @@
 import {TimeSlot} from '../../business/models/time-slot';
 import {WorkSlot} from '../../business/models/work-slot';
+import {NonWorkingPeriod} from '../../business/models/non-working-period';
 
 export function toMinutes(time: string): number {
   const [hours, minutes] = time.split(':').map(Number);
@@ -23,11 +24,26 @@ export function computeTotalDuration(slots: (TimeSlot|undefined)[]): number {
 
 export function computeProjectedDuration(slots: WorkSlot[]): number {
   return computeTotalDuration(
-    slots.map(slot => {
+    slots
+      .filter(slot =>
+        !slot.cancelled
+        || !!slot.actual?.start
+        || !!slot.actual?.end
+      )
+      .map(slot => {
       const start = slot.actual?.start || slot.scheduled?.start;
       const end = slot.actual?.end || slot.scheduled?.end;
 
       return start && end ? { start, end } : undefined;
     })
+  );
+}
+
+export function computeNonWorkingDuration(
+  periods: NonWorkingPeriod[] | undefined
+): number {
+  return (periods ?? []).reduce(
+    (total, period) => total + (period.durationMinutes ?? 0),
+    0
   );
 }

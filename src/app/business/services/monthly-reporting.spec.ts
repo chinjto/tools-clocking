@@ -178,4 +178,51 @@ describe('monthly reporting', () => {
     expect(service.getReport(2026, 12).mode)
       .toBe('full-weeks-first-day');
   });
+
+  it('separates absence duration from contractual adjustments', () => {
+    const report = aggregateMonthlyReport(
+      [
+        week(
+          '2026-12-07',
+          2100,
+          [[
+            {
+              uuid: '123e4567-e89b-12d3-a456-426614174000',
+              scheduled: {start: '09:00', end: '17:00'},
+              cancelled: true
+            }
+          ]]
+        )
+      ].map(workWeek => ({
+        ...workWeek,
+        days: workWeek.days.map((day, index) =>
+          index === 0
+            ? {
+              ...day,
+              nonWorkingPeriods: [{
+                uuid: '123e4567-e89b-12d3-a456-426614174001',
+                type: 'PaidLeave',
+                fullDay: true,
+                durationMinutes: 480,
+                contractualAdjustmentMinutes: 120
+              }]
+            }
+            : day
+        )
+      })),
+      2026,
+      12,
+      'full-weeks-first-day',
+      [1, 2, 3, 4, 5],
+      configuration
+    );
+
+    expect(report.absenceMinutes).toBe(480);
+    expect(report.contractualAdjustmentMinutes).toBe(120);
+    expect(report.adjustedContractualMinutes).toBe(
+      report.contractualMinutes - 120
+    );
+    expect(report.projectedMinutes).toBe(0);
+    expect(report.weeks[0].unresolvedAbsence).toBeFalse();
+  });
 });
