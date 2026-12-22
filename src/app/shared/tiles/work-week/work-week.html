@@ -52,70 +52,80 @@
   </div>
 
   <div class="week-summary">
-    <div class="metric">
-      <span class="metric-label">Worked</span>
-      <strong>{{ weeklyDuration() | duration }}</strong>
-    </div>
-
-    <div class="metric">
-      <span class="metric-label">Scheduled</span>
-      <strong>{{ weeklyScheduledDuration() | duration }}</strong>
-    </div>
-
-    <div class="metric">
-      <span class="metric-label">Contract</span>
-      @if (planningMode()) {
-      <div class="contract-input">
-        <input
-          #hours
-          type="number"
-          min="0"
-          max="168"
-          step="1"
-          aria-label="Contract hours"
-          [value]="contractHours()"
-          (change)="updateContractHours(hours.valueAsNumber);
-                hours.value = contractHours().toString()"
-        />
-        <span>h</span>
-        <input
-          #minutes
-          type="number"
-          min="0"
-          max="59"
-          step="1"
-          aria-label="Contract minutes"
-          [value]="contractMinutes().toString().padStart(2, '0')"
-          (change)="updateContractMinutes(minutes.valueAsNumber);
-                minutes.value = contractMinutes().toString().padStart(2, '0')"
-        />
+    <section class="summary-group">
+      <h3>Working time</h3>
+      <div class="metric">
+        <span class="metric-label">Worked</span>
+        <strong>{{ weeklyDuration() | duration }}</strong>
       </div>
-      } @else {
-      <strong>{{ weeklyContract() | duration }}</strong>
-      }
-    </div>
+      <div class="metric">
+        <span class="metric-label">Scheduled</span>
+        <strong>{{ weeklyScheduledDuration() | duration }}</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Absence</span>
+        <strong>{{ weeklyAbsenceDuration() | duration }}</strong>
+      </div>
+    </section>
 
-    <div class="metric">
-      <span class="metric-label">Adjustment</span>
-      <strong>{{ weeklyContractAdjustment() | duration }}</strong>
-    </div>
+    <section class="summary-group">
+      <h3>Contract</h3>
+      <div class="metric">
+        <span class="metric-label">Contract</span>
+        @if (planningMode()) {
+        <div class="contract-input">
+          <input
+            #hours
+            type="number"
+            min="0"
+            max="168"
+            step="1"
+            aria-label="Contract hours"
+            [value]="contractHours()"
+            (change)="updateContractHours(hours.valueAsNumber);
+                  hours.value = contractHours().toString()"
+          />
+          <span>h</span>
+          <input
+            #minutes
+            type="number"
+            min="0"
+            max="59"
+            step="1"
+            aria-label="Contract minutes"
+            [value]="contractMinutes().toString().padStart(2, '0')"
+            (change)="updateContractMinutes(minutes.valueAsNumber);
+                  minutes.value = contractMinutes().toString().padStart(2, '0')"
+          />
+        </div>
+        } @else {
+        <strong>{{ weeklyContract() | duration }}</strong>
+        }
+      </div>
+      <div class="metric">
+        <span class="metric-label">Adjustment</span>
+        <strong>{{ weeklyContractAdjustment() | duration }}</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Adjusted contract</span>
+        <strong>{{ adjustedWeeklyContract() | duration }}</strong>
+      </div>
+    </section>
 
-    <div class="metric">
-      <span class="metric-label">Adjusted contract</span>
-      <strong>{{ adjustedWeeklyContract() | duration }}</strong>
-    </div>
-
-    <div class="metric">
-      <span class="metric-label">Absence</span>
-      <strong>{{ weeklyAbsenceDuration() | duration }}</strong>
-    </div>
-
-    <div class="week-projection">
+    <section class="summary-group">
+      <h3>Balance and projection</h3>
+      <div class="metric">
+        <span class="metric-label">Actual balance</span>
+        <strong
+          [class.positive]="weeklyDifference() > 0"
+          [class.negative]="weeklyDifference() < 0">
+          {{ weeklyDifference() | duration:true }}
+        </strong>
+      </div>
       <div class="metric">
         <span class="metric-label">Projected total</span>
         <strong>{{ weeklyProjectedDuration() | duration }}</strong>
       </div>
-
       <div class="metric">
         <span class="metric-label">Projected balance</span>
         <strong
@@ -124,7 +134,7 @@
           {{ weeklyProjectedDifference() | duration:true }}
         </strong>
       </div>
-    </div>
+    </section>
 
     @if (weeklyUnresolved()) {
     <p class="provisional-warning" role="status">

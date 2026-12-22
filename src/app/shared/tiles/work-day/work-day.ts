@@ -1,4 +1,12 @@
-import {Component, computed, input, model} from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  input,
+  model,
+  signal,
+  viewChild
+} from '@angular/core';
 import {WorkSlot} from '../../../business/models/work-slot';
 import {
   computeTotalDuration,
@@ -17,11 +25,27 @@ import {
   LucideCalendar,
   LucideHeartPulse,
   LucideInfo,
+  LucidePencil,
   LucidePartyPopper,
-  LucidePlaneTakeoff
+  LucidePlaneTakeoff,
+  LucideTrash2
 } from '@lucide/angular';
 import {FormsModule} from '@angular/forms';
 import {NON_WORKING_PERIOD_ICONS} from '../../constants/non-working-icons';
+
+interface NonWorkingPeriodDraft {
+  uuid: string;
+  type: NonWorkingPeriodType;
+  fullDay: boolean;
+  start: string;
+  end: string;
+  durationResolution: 'automatic' | 'manual';
+  durationHours: number;
+  durationMinutes: number;
+  contractualAdjustmentMode: 'none' | 'absence' | 'manual';
+  adjustmentHours: number;
+  adjustmentMinutes: number;
+}
 
 @Component({
   selector: 'tile-work-day',
@@ -34,7 +58,9 @@ import {NON_WORKING_PERIOD_ICONS} from '../../constants/non-working-icons';
     LucideHeartPulse,
     LucideCalendar,
     LucidePartyPopper,
-    LucideInfo
+    LucideInfo,
+    LucidePencil,
+    LucideTrash2
   ],
   templateUrl: './work-day.html',
   styleUrl: './work-day.scss',
@@ -56,6 +82,22 @@ export class WorkDayTile {
     value: type,
     label: NON_WORKING_PERIOD_ICONS[type].label
   }));
+  private readonly nonWorkingDialog =
+    viewChild<ElementRef<HTMLDialogElement>>('nonWorkingDialog');
+  protected readonly draft = signal<NonWorkingPeriodDraft>({
+    uuid: '',
+    type: 'PaidLeave' as NonWorkingPeriodType,
+    fullDay: true,
+    start: '',
+    end: '',
+    durationResolution: 'automatic' as 'automatic' | 'manual',
+    durationHours: 0,
+    durationMinutes: 0,
+    contractualAdjustmentMode: 'none' as 'none' | 'absence' | 'manual',
+    adjustmentHours: 0,
+    adjustmentMinutes: 0
+  });
+  protected readonly editingPeriodUuid = signal<string | null>(null);
 
   protected addSlot(): void {
     this.workDay.update(day => ({
@@ -97,24 +139,6 @@ export class WorkDayTile {
     computeTotalDuration(this.slots().flatMap(slot => slot.scheduled))
   );
 
-  protected addNonWorkingPeriod(type: NonWorkingPeriodType): void {
-    this.workDay.update(day => ({
-      ...day,
-      nonWorkingPeriods: [
-        ...(day.nonWorkingPeriods ?? []),
-        {
-          uuid: crypto.randomUUID(),
-          type,
-          fullDay: true,
-          durationResolution: 'automatic',
-          durationMinutes: null,
-          contractualAdjustmentMode: 'none',
-          contractualAdjustmentMinutes: 0
-        }
-      ]
-    }));
-  }
-
   protected updateNonWorkingPeriod(
     uuid: string,
     update: Partial<NonWorkingPeriod>
@@ -155,18 +179,6 @@ export class WorkDayTile {
       ?? (period.durationMinutes === null ? 'automatic' : 'manual');
   }
 
-  protected setDurationResolution(
-    period: NonWorkingPeriod,
-    resolution: 'automatic' | 'manual'
-  ): void {
-    this.updateNonWorkingPeriod(period.uuid, {
-      durationResolution: resolution,
-      durationMinutes: resolution === 'manual'
-        ? resolveNonWorkingDuration(this.workDay(), period)
-        : null
-    });
-  }
-
   protected contractualAdjustmentMode(period: NonWorkingPeriod):
   'none' | 'absence' | 'manual' {
     return period.contractualAdjustmentMode
@@ -179,16 +191,109 @@ export class WorkDayTile {
     return resolveContractualAdjustment(this.workDay(), period);
   }
 
-  protected setContractualAdjustmentMode(
-    period: NonWorkingPeriod,
-    mode: 'none' | 'absence' | 'manual'
-  ): void {
-    this.updateNonWorkingPeriod(period.uuid, {
-      contractualAdjustmentMode: mode,
-      contractualAdjustmentMinutes: mode === 'manual'
-        ? (resolveContractualAdjustment(this.workDay(), period) ?? 0)
-        : 0
+  protected openNonWorkingDialog(type: NonWorkingPeriodType = 'PaidLeave'): void {
+    this.editingPeriodUuid.set(null);
+    this.draft.set({
+      uuid: crypto.randomUUID(),
+      type,
+      fullDay: true,
+      start: '',
+      end: '',
+      durationResolution: 'automatic',
+      durationHours: 0,
+      durationMinutes: 0,
+      contractualAdjustmentMode: 'none',
+      adjustmentHours: 0,
+      adjustmentMinutes: 0
     });
+    this.nonWorkingDialog()?.nativeElement.showModal();
+  }
+
+  protected openEditNonWorkingDialog(period: NonWorkingPeriod): void {
+    const duration = period.durationMinutes ?? 0;
+    const adjustment = period.contractualAdjustmentMinutes ?? 0;
+
+    this.editingPeriodUuid.set(period.uuid);
+    this.draft.set({
+      uuid: period.uuid,
+      type: period.type,
+      fullDay: period.fullDay,
+      start: period.timeSlot?.start ?? '',
+      end: period.timeSlot?.end ?? '',
+      durationResolution: this.durationResolution(period),
+      durationHours: Math.floor(duration / 60),
+      durationMinutes: duration % 60,
+      contractualAdjustmentMode: this.contractualAdjustmentMode(period),
+      adjustmentHours: Math.floor(adjustment / 60),
+      adjustmentMinutes: adjustment % 60
+    });
+    this.nonWorkingDialog()?.nativeElement.showModal();
+  }
+
+  protected closeNonWorkingDialog(): void {
+    this.nonWorkingDialog()?.nativeElement.close();
+  }
+
+  protected updateDraft<K extends keyof NonWorkingPeriodDraft>(
+    key: K,
+    value: NonWorkingPeriodDraft[K]
+  ): void {
+    this.draft.update(draft => ({
+      ...draft,
+      [key]: value
+    }));
+  }
+
+  protected saveNonWorkingPeriod(): void {
+    const draft = this.draft();
+    const period: NonWorkingPeriod = {
+      uuid: draft.uuid,
+      type: draft.type,
+      fullDay: draft.fullDay,
+      timeSlot: draft.fullDay
+        ? undefined
+        : {
+          start: draft.start,
+          end: draft.end
+        },
+      durationResolution: draft.type === 'Rest'
+        ? 'automatic'
+        : draft.durationResolution,
+      durationMinutes: draft.type === 'Rest'
+        ? null
+        : draft.durationResolution === 'manual'
+          ? draft.durationHours * 60 + draft.durationMinutes
+          : null,
+      contractualAdjustmentMode: draft.type === 'Rest'
+        ? 'none'
+        : draft.contractualAdjustmentMode,
+      contractualAdjustmentMinutes:
+        draft.contractualAdjustmentMode === 'manual'
+          ? draft.adjustmentHours * 60 + draft.adjustmentMinutes
+          : 0
+    };
+
+    if (this.editingPeriodUuid()) {
+      this.updateNonWorkingPeriod(this.editingPeriodUuid()!, period);
+    } else {
+      this.workDay.update(day => ({
+        ...day,
+        nonWorkingPeriods: [
+          ...(day.nonWorkingPeriods ?? []),
+          period
+        ]
+      }));
+    }
+
+    this.closeNonWorkingDialog();
+  }
+
+  protected periodSummary(period: NonWorkingPeriod): string {
+    if (period.fullDay) {
+      return 'Full day';
+    }
+
+    return `${period.timeSlot?.start || '--:--'} → ${period.timeSlot?.end || '--:--'}`;
   }
 
 }

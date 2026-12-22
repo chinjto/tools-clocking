@@ -21,19 +21,27 @@
   }
 </div>
 
-<button
-  class="add-slot"
-  type="button"
-  (click)="addSlot()"
->
-  + Add slot
-</button>
+<div class="day-actions">
+  <button
+    class="add-slot"
+    type="button"
+    (click)="addSlot()"
+  >
+    + Add slot
+  </button>
+  <button
+    class="add-slot"
+    type="button"
+    (click)="openNonWorkingDialog()"
+  >
+    + Absence
+  </button>
+</div>
 
+@if (nonWorkingPeriods().length) {
 <section class="non-working-periods">
-  <h4>Non-working periods</h4>
-
   @for (period of nonWorkingPeriods(); track period.uuid) {
-  <div class="non-working-period">
+  <article class="non-working-period">
     <span
       class="period-icon"
       [attr.aria-label]="iconLabel(period.type)"
@@ -48,139 +56,188 @@
       }
     </span>
 
+    <div class="period-summary">
+      <strong>{{ iconLabel(period.type) }}</strong>
+      <small>{{ periodSummary(period) }}</small>
+      @if (period.type !== 'Rest') {
+      <small>
+        Duration:
+        @if (resolvedDuration(period) === null) {
+        <span class="unresolved">Unresolved</span>
+        } @else {
+        {{ resolvedDuration(period)! | duration }}
+        }
+      </small>
+      @if (contractualAdjustmentMode(period) !== 'none') {
+      <small>
+        Adjustment:
+        @if (resolvedContractualAdjustment(period) === null) {
+        <span class="unresolved">Unresolved</span>
+        } @else {
+        {{ resolvedContractualAdjustment(period)! | duration }}
+        }
+      </small>
+      }
+      }
+    </div>
+
+    <div class="period-buttons">
+      <button
+        type="button"
+        class="period-action"
+        aria-label="Edit non-working period"
+        title="Edit non-working period"
+        (click)="openEditNonWorkingDialog(period)">
+        <svg lucidePencil aria-hidden="true"></svg>
+      </button>
+      <button
+        type="button"
+        class="period-action"
+        aria-label="Remove non-working period"
+        title="Remove non-working period"
+        (click)="removeNonWorkingPeriod(period.uuid)">
+        <svg lucideTrash2 aria-hidden="true"></svg>
+      </button>
+    </div>
+  </article>
+  }
+</section>
+}
+
+<dialog #nonWorkingDialog class="period-dialog" aria-labelledby="period-dialog-title">
+  <h4 id="period-dialog-title">
+    {{ editingPeriodUuid() ? 'Edit non-working period' : 'Add non-working period' }}
+  </h4>
+
+  <label>
+    Category
     <select
-      [ngModel]="period.type"
+      [ngModel]="draft().type"
       [ngModelOptions]="{standalone: true}"
-      (ngModelChange)="updateNonWorkingPeriod(period.uuid, {type: $event})">
+      (ngModelChange)="updateDraft('type', $event)">
       @for (type of nonWorkingTypes; track type.value) {
       <option [value]="type.value">{{ type.label }}</option>
       }
     </select>
+  </label>
 
-    <label>
-      <input
-        type="checkbox"
-        [checked]="period.fullDay"
-        (change)="updateNonWorkingPeriod(period.uuid, {
-          fullDay: $any($event.target).checked,
-          timeSlot: $any($event.target).checked ? undefined : period.timeSlot
-        })">
-      Full day
-    </label>
-
-    @if (!period.fullDay) {
+  <label class="checkbox-row">
     <input
-      type="time"
-      aria-label="Non-working period start"
-      [ngModel]="period.timeSlot?.start"
-      [ngModelOptions]="{standalone: true}"
-      (ngModelChange)="updateNonWorkingPeriod(period.uuid, {
-        timeSlot: {start: $event, end: period.timeSlot?.end ?? ''}
-      })"
-    >
-    <input
-      type="time"
-      aria-label="Non-working period end"
-      [ngModel]="period.timeSlot?.end"
-      [ngModelOptions]="{standalone: true}"
-      (ngModelChange)="updateNonWorkingPeriod(period.uuid, {
-        timeSlot: {start: period.timeSlot?.start ?? '', end: $event}
-      })"
-    >
-    }
+      type="checkbox"
+      [checked]="draft().fullDay"
+      (change)="updateDraft('fullDay', $any($event.target).checked)">
+    Full day
+  </label>
 
+  @if (!draft().fullDay) {
+  <div class="time-row">
     <label>
-      Duration
-      <select
-        [ngModel]="durationResolution(period)"
-        [ngModelOptions]="{standalone: true}"
-        (ngModelChange)="setDurationResolution(period, $event)">
-        <option value="automatic">Automatic</option>
-        <option value="manual">Manual override</option>
-      </select>
-    </label>
-
-    @if (durationResolution(period) === 'manual') {
-    <label>
-      Manual duration (min)
+      Start
       <input
-        type="number"
-        min="0"
-        [ngModel]="period.durationMinutes"
+        type="time"
+        [ngModel]="draft().start"
         [ngModelOptions]="{standalone: true}"
-        (ngModelChange)="updateNonWorkingPeriod(period.uuid, {
-          durationMinutes: $event === '' || $event === null ? null : +$event
-        })"
+        (ngModelChange)="updateDraft('start', $event)"
       >
     </label>
-    } @else {
-    <span class="resolved-duration">
-      @if (resolvedDuration(period) !== null) {
-      {{ resolvedDuration(period)! | duration }}
-      } @else {
-      Unresolved
-      }
-    </span>
-    }
-
     <label>
-      Contract adjustment
-      <select
-        [ngModel]="contractualAdjustmentMode(period)"
-        [ngModelOptions]="{standalone: true}"
-        (ngModelChange)="setContractualAdjustmentMode(period, $event)">
-        <option value="none">No adjustment</option>
-        <option value="absence">Use resolved absence duration</option>
-        <option value="manual">Manual override</option>
-      </select>
-    </label>
-
-    @if (contractualAdjustmentMode(period) === 'manual') {
-    <label>
-      Manual adjustment (min)
+      End
       <input
-        type="number"
-        min="0"
-        [ngModel]="period.contractualAdjustmentMinutes"
+        type="time"
+        [ngModel]="draft().end"
         [ngModelOptions]="{standalone: true}"
-        (ngModelChange)="updateNonWorkingPeriod(period.uuid, {
-          contractualAdjustmentMinutes: +$event || 0
-        })"
+        (ngModelChange)="updateDraft('end', $event)"
       >
     </label>
-    } @else {
-    <span class="resolved-duration">
-      @if (resolvedContractualAdjustment(period) !== null) {
-      {{ resolvedContractualAdjustment(period)! | duration }}
-      } @else {
-      Unresolved
-      }
-    </span>
-    }
-
-    <button
-      class="remove-slot"
-      type="button"
-      aria-label="Remove non-working period"
-      (click)="removeNonWorkingPeriod(period.uuid)">
-      ×
-    </button>
   </div>
-  } @empty {
-  <p class="empty-state">No non-working periods</p>
   }
 
-  <div class="period-actions">
-    @for (type of nonWorkingTypes; track type.value) {
-    <button
-      type="button"
-      class="add-slot"
-      (click)="addNonWorkingPeriod(type.value)">
-      + {{ type.label }}
-    </button>
-    }
+  @if (draft().type !== 'Rest') {
+  <label>
+    Duration
+    <select
+      [ngModel]="draft().durationResolution"
+      [ngModelOptions]="{standalone: true}"
+      (ngModelChange)="updateDraft('durationResolution', $event)">
+      <option value="automatic">Automatic</option>
+      <option value="manual">Manual override</option>
+    </select>
+  </label>
+
+  @if (draft().durationResolution === 'manual') {
+  <div class="duration-row">
+    <label>
+      Hours
+      <input
+        type="number"
+        min="0"
+        [ngModel]="draft().durationHours"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="updateDraft('durationHours', +$event || 0)"
+      >
+    </label>
+    <label>
+      Minutes
+      <input
+        type="number"
+        min="0"
+        max="59"
+        [ngModel]="draft().durationMinutes"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="updateDraft('durationMinutes', +$event || 0)"
+      >
+    </label>
   </div>
-</section>
+  }
+
+  <label>
+    Contract adjustment
+    <select
+      [ngModel]="draft().contractualAdjustmentMode"
+      [ngModelOptions]="{standalone: true}"
+      (ngModelChange)="updateDraft('contractualAdjustmentMode', $event)">
+      <option value="none">No adjustment</option>
+      <option value="absence">Use absence duration</option>
+      <option value="manual">Manual override</option>
+    </select>
+  </label>
+
+  @if (draft().contractualAdjustmentMode === 'manual') {
+  <div class="duration-row">
+    <label>
+      Hours
+      <input
+        type="number"
+        min="0"
+        [ngModel]="draft().adjustmentHours"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="updateDraft('adjustmentHours', +$event || 0)"
+      >
+    </label>
+    <label>
+      Minutes
+      <input
+        type="number"
+        min="0"
+        max="59"
+        [ngModel]="draft().adjustmentMinutes"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="updateDraft('adjustmentMinutes', +$event || 0)"
+      >
+    </label>
+  </div>
+  }
+  }
+
+  <div class="dialog-actions">
+    <button type="button" class="cancel" (click)="closeNonWorkingDialog()">
+      Cancel
+    </button>
+    <button type="button" class="save" (click)="saveNonWorkingPeriod()">
+      Save
+    </button>
+  </div>
+</dialog>
 
 <div class="day-footer">
   <div class="duration-row">

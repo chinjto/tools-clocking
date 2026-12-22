@@ -15,12 +15,6 @@ describe('WorkDayTile', () => {
     .compileComponents();
 
     fixture = TestBed.createComponent(WorkDayTile);
-    fixture.componentRef.setInput('workDay', {
-      date: '2026-12-14',
-      slots: []
-    });
-    fixture.componentRef.setInput('cumulativeDuration', 0);
-    fixture.componentRef.setInput('cumulativeScheduledDuration', 0);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('workDay', {
       date: '2026-12-07',
@@ -34,5 +28,13 @@ describe('WorkDayTile', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('keeps only one compact action row when no non-working periods exist', () => {
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelectorAll('.day-actions .add-slot').length).toBe(2);
+    expect(element.querySelector('.non-working-periods')).toBeNull();
+    expect(element.textContent).not.toContain('No non-working periods');
   });
 });

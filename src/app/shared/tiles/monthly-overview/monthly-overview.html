@@ -44,50 +44,61 @@
   </div>
 
   <div class="month-summary">
-    <div class="metric">
-      <span class="metric-label">Worked</span>
-      <strong>{{ report().actualMinutes | duration }}</strong>
-    </div>
-    <div class="metric">
-      <span class="metric-label">Scheduled</span>
-      <strong>{{ report().scheduledMinutes | duration }}</strong>
-    </div>
-    <div class="metric">
-      <span class="metric-label">Contract</span>
-      <strong>{{ report().contractualMinutes | duration }}</strong>
-    </div>
-    <div class="metric">
-      <span class="metric-label">Contract adjustment</span>
-      <strong>{{ report().contractualAdjustmentMinutes | duration }}</strong>
-    </div>
-    <div class="metric">
-      <span class="metric-label">Adjusted contract</span>
-      <strong>{{ report().adjustedContractualMinutes | duration }}</strong>
-    </div>
-    <div class="metric">
-      <span class="metric-label">Absence</span>
-      <strong>{{ report().absenceMinutes | duration }}</strong>
-    </div>
-    <div class="metric">
-      <span class="metric-label">Worked balance</span>
-      <strong
-        [class.positive]="actualDifference() > 0"
-        [class.negative]="actualDifference() < 0">
-        {{ actualDifference() | duration:true }}
-      </strong>
-    </div>
-    <div class="metric">
-      <span class="metric-label">Projected total</span>
-      <strong>{{ report().projectedMinutes | duration }}</strong>
-    </div>
-    <div class="metric">
-      <span class="metric-label">Projected balance</span>
-      <strong
-        [class.positive]="projectedDifference() > 0"
-        [class.negative]="projectedDifference() < 0">
-        {{ projectedDifference() | duration:true }}
-      </strong>
-    </div>
+    <section class="summary-group">
+      <h3>Working time</h3>
+      <div class="metric">
+        <span class="metric-label">Worked</span>
+        <strong>{{ report().actualMinutes | duration }}</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Scheduled</span>
+        <strong>{{ report().scheduledMinutes | duration }}</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Absence</span>
+        <strong>{{ report().absenceMinutes | duration }}</strong>
+      </div>
+    </section>
+
+    <section class="summary-group">
+      <h3>Contract</h3>
+      <div class="metric">
+        <span class="metric-label">Contract</span>
+        <strong>{{ report().contractualMinutes | duration }}</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Adjustment</span>
+        <strong>{{ report().contractualAdjustmentMinutes | duration }}</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Adjusted contract</span>
+        <strong>{{ report().adjustedContractualMinutes | duration }}</strong>
+      </div>
+    </section>
+
+    <section class="summary-group">
+      <h3>Balance and projection</h3>
+      <div class="metric">
+        <span class="metric-label">Actual balance</span>
+        <strong
+          [class.positive]="actualDifference() > 0"
+          [class.negative]="actualDifference() < 0">
+          {{ actualDifference() | duration:true }}
+        </strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Projected total</span>
+        <strong>{{ report().projectedMinutes | duration }}</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Projected balance</span>
+        <strong
+          [class.positive]="projectedDifference() > 0"
+          [class.negative]="projectedDifference() < 0">
+          {{ projectedDifference() | duration:true }}
+        </strong>
+      </div>
+    </section>
 
     <div class="month-progress">
       <div
