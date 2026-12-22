@@ -14,6 +14,10 @@ import {
   MonthlyMode,
   Weekday
 } from '../../../business/models/reporting-configuration';
+import {
+  ContractualAdjustmentMode,
+  NonWorkingPeriodType
+} from '../../../business/models/non-working-period';
 
 @Component({
   selector: 'dialog-settings',
@@ -53,6 +57,16 @@ export class SettingsDialog {
     {value: 6, label: 'Sat'},
     {value: 7, label: 'Sun'}
   ];
+  protected readonly absenceTypes: {
+    value: Exclude<NonWorkingPeriodType, 'Rest'>;
+    label: string;
+  }[] = [
+    {value: 'PaidLeave', label: 'Paid leave'},
+    {value: 'SickLeave', label: 'Sick leave'},
+    {value: 'UnpaidLeave', label: 'Unpaid leave'},
+    {value: 'PublicHoliday', label: 'Public holiday'},
+    {value: 'OtherAbsence', label: 'Other absence'}
+  ];
 
   open(): void {
     if (this.importLoading()) {
@@ -80,6 +94,13 @@ export class SettingsDialog {
 
   protected updateThemePreference(theme: ThemePreference): void {
     this.settingsService.updateThemePreference(theme);
+  }
+
+  protected updateAbsencePolicy(
+    type: Exclude<NonWorkingPeriodType, 'Rest'>,
+    mode: ContractualAdjustmentMode
+  ): void {
+    this.settingsService.updateAbsenceAdjustmentPolicy(type, mode);
   }
 
   protected toggleWorkingDay(day: Weekday): void {

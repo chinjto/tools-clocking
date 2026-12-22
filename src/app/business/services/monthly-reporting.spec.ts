@@ -386,6 +386,50 @@ describe('monthly reporting', () => {
     expect(report.contractualAdjustmentMinutes).toBe(480);
     expect(report.unresolvedAbsence).toBeTrue();
   });
+
+  it('keeps a positive balance when an absence adjusts the contract', () => {
+    const workWeek = week('2026-12-07', 1800, [
+      [{
+        uuid: '123e4567-e89b-12d3-a456-426614174030',
+        scheduled: {start: '09:00', end: '17:00'},
+        actual: {start: '09:00', end: '17:30'}
+      }]
+    ]);
+    workWeek.days[1].nonWorkingPeriods = [{
+      uuid: '123e4567-e89b-12d3-a456-426614174031',
+      type: 'SickLeave',
+      fullDay: true,
+      durationResolution: 'manual',
+      durationMinutes: 600,
+      contractualAdjustmentMode: 'absence',
+      contractualAdjustmentMinutes: 0
+    }];
+    workWeek.days[2].slots = [{
+      uuid: '123e4567-e89b-12d3-a456-426614174032',
+      scheduled: {start: '09:00', end: '17:00'},
+      actual: {start: '09:00', end: '17:00'}
+    }];
+    workWeek.days[3].slots = [{
+      uuid: '123e4567-e89b-12d3-a456-426614174033',
+      actual: {start: '09:00', end: '14:00'}
+    }];
+
+    const report = aggregateMonthlyReport(
+      [workWeek],
+      2026,
+      12,
+      'full-weeks-first-day',
+      [1, 2, 3, 4, 5],
+      configuration
+    );
+
+    expect(report.actualMinutes).toBe(1290);
+    expect(report.absenceMinutes).toBe(600);
+    expect(report.adjustedContractualMinutes).toBe(1200);
+    expect(
+      report.actualMinutes - report.adjustedContractualMinutes
+    ).toBe(90);
+  });
 });
 
 function computeSlotDuration(

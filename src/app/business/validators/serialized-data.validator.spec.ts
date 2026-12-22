@@ -113,4 +113,30 @@ describe('serialized data validator', () => {
       ]
     })).toBeTrue();
   });
+
+  it('validates per-category absence accounting policies', () => {
+    const backup = {
+      appVersion: '1.3.0',
+      schemaVersion: 1,
+      exportedAt: '2026-12-15T21:14:00.000Z',
+      settings: {
+        weeklyWorkingMinutes: 2100,
+        clockingRounding: 'none',
+        absenceAdjustmentPolicies: {
+          SickLeave: 'absence',
+          PaidLeave: 'manual'
+        }
+      },
+      weeks: []
+    };
+
+    expect(isSerializedData(backup)).toBeTrue();
+    expect(isSerializedData({
+      ...backup,
+      settings: {
+        ...backup.settings,
+        absenceAdjustmentPolicies: {SickLeave: 'automatic'}
+      }
+    })).toBeFalse();
+  });
 });

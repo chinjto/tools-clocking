@@ -93,6 +93,49 @@ h2 {
     font-weight: 600;
   }
 
+  .absence-policies-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-lg);
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+
+    legend {
+      padding-inline: var(--spacing-xs);
+      font-weight: 600;
+    }
+
+    label {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 1.4fr);
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    select {
+      min-width: 0;
+      padding: var(--spacing-xs);
+      color: var(--color-text);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+    }
+
+    small {
+      color: var(--color-text-muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .absence-policies-field label {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .working-days {
     display: flex;
     flex-wrap: wrap;

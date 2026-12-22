@@ -5,6 +5,7 @@
       [slot]="slot"
       (slotChange)="updateSlot($event)"
       [planningMode]="planningMode()"
+      [coveredBy]="coveringPeriod(slot)"
     />
 
     <button
@@ -96,7 +97,11 @@
 </section>
 }
 
-<div class="day-actions">
+@if (canAddSlot() || canAddAbsence()) {
+<div
+  class="day-actions"
+  [class.single]="canAddSlot() !== canAddAbsence()">
+  @if (canAddSlot()) {
   <button
     class="add-slot"
     type="button"
@@ -104,6 +109,8 @@
   >
     + Add slot
   </button>
+  }
+  @if (canAddAbsence()) {
   <button
     class="add-slot"
     type="button"
@@ -111,7 +118,18 @@
   >
     + Absence
   </button>
+  }
 </div>
+}
+
+@if (showAdditionalAbsence()) {
+<button
+  type="button"
+  class="additional-absence"
+  (click)="openNonWorkingDialog()">
+  + Additional absence
+</button>
+}
 
 <dialog #nonWorkingDialog class="period-dialog" aria-labelledby="period-dialog-title">
   <h4 id="period-dialog-title">

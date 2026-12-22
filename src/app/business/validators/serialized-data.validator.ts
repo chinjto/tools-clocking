@@ -142,6 +142,10 @@ function isWorkWeek(value: unknown): boolean {
 }
 
 function isSettings(value: unknown): boolean {
+  const absencePolicies = value && isObject(value)
+    ? value['absenceAdjustmentPolicies']
+    : undefined;
+
   return isObject(value)
     && isDuration(value['weeklyWorkingMinutes'])
     && (
@@ -155,6 +159,26 @@ function isSettings(value: unknown): boolean {
     && (
       value['defaultWorkingDays'] === undefined
       || isWeekdays(value['defaultWorkingDays'])
+    )
+    && (
+      absencePolicies === undefined
+      || (
+        isObject(absencePolicies)
+        && Object.entries(absencePolicies).every(([type, mode]) =>
+          (
+            type === 'PaidLeave'
+            || type === 'SickLeave'
+            || type === 'UnpaidLeave'
+            || type === 'PublicHoliday'
+            || type === 'OtherAbsence'
+          )
+          && (
+            mode === 'none'
+            || mode === 'absence'
+            || mode === 'manual'
+          )
+        )
+      )
     )
     && (
       value['themePreference'] === undefined

@@ -2,6 +2,7 @@ import {
   Component,
   computed,
   ElementRef,
+  inject,
   input,
   model,
   signal,
@@ -33,9 +34,11 @@ import {
 import {FormsModule} from '@angular/forms';
 import {NON_WORKING_PERIOD_ICONS} from '../../constants/non-working-icons';
 import {
+  fullyCoversSlot,
   getConflictingNonWorkingPeriodUuids,
   getNonWorkingPeriodConflict
 } from '../../utils/non-working-period.utils';
+import {SettingsService} from '../../../business/services/settings';
 
 interface NonWorkingPeriodDraft {
   uuid: string;
@@ -76,6 +79,7 @@ export class WorkDayTile {
   readonly cumulativeDuration = input.required<number>();
   readonly cumulativeScheduledDuration = input.required<number>();
   readonly planningMode = input<boolean>(false);
+  private readonly settingsService = inject(SettingsService);
 
   protected readonly slots = computed(() => this.workDay().slots);
   protected readonly nonWorkingPeriods = computed(() =>
@@ -107,6 +111,38 @@ export class WorkDayTile {
   protected readonly validationMessage = signal('');
   protected readonly conflictingPeriodUuids = computed(() =>
     getConflictingNonWorkingPeriodUuids(this.workDay())
+  );
+  protected readonly hasFullDayPeriod = computed(() =>
+    (this.workDay().nonWorkingPeriods ?? []).some(period => period.fullDay)
+  );
+  protected readonly canAddSlot = computed(() =>
+    !this.hasFullDayPeriod()
+  );
+  protected readonly canAddAbsence = computed(() => {
+    if (this.hasFullDayPeriod()) {
+      return false;
+    }
+
+    const scheduled = this.workDay().slots.filter(slot =>
+      !!slot.scheduled?.start && !!slot.scheduled.end
+    );
+
+    return scheduled.length === 0
+      || scheduled.some(slot =>
+        !slot.cancelled
+        && !(
+          slot.actual?.start
+          && slot.actual.end
+        )
+        && !fullyCoversSlot(
+          slot,
+          this.workDay().nonWorkingPeriods ?? []
+        )
+      );
+  });
+  protected readonly showAdditionalAbsence = computed(() =>
+    !this.canAddAbsence()
+    && this.canAddSlot()
   );
 
   protected addSlot(): void {
@@ -214,7 +250,12 @@ export class WorkDayTile {
       scheduleKnownNonWorking: false,
       durationHours: 0,
       durationMinutes: 0,
-      contractualAdjustmentMode: 'none',
+      contractualAdjustmentMode:
+        type === 'Rest'
+          ? 'none'
+          : this.settingsService.settings()
+            .absenceAdjustmentPolicies?.[type]
+          ?? 'none',
       adjustmentHours: 0,
       adjustmentMinutes: 0
     });
@@ -256,7 +297,18 @@ export class WorkDayTile {
     this.validationMessage.set('');
     this.draft.update(draft => ({
       ...draft,
-      [key]: value
+      [key]: value,
+      ...(key === 'type'
+        ? {
+          contractualAdjustmentMode: value === 'Rest'
+            ? 'none'
+            : this.settingsService.settings()
+              .absenceAdjustmentPolicies?.[
+                value as Exclude<NonWorkingPeriodType, 'Rest'>
+              ]
+              ?? 'none'
+        }
+        : {})
     }));
   }
 
@@ -326,9 +378,10 @@ export class WorkDayTile {
     return `${period.timeSlot?.start || '--:--'} → ${period.timeSlot?.end || '--:--'}`;
   }
 
-  protected hasFullDayPeriod(): boolean {
-    return (this.workDay().nonWorkingPeriods ?? []).some(
-      period => period.fullDay
+  protected coveringPeriod(slot: WorkSlot): NonWorkingPeriod | undefined {
+    return fullyCoversSlot(
+      slot,
+      this.workDay().nonWorkingPeriods ?? []
     );
   }
 

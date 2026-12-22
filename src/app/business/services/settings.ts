@@ -11,6 +11,24 @@ import {
   Weekday
 } from '../models/reporting-configuration';
 import {StorageService} from './storage';
+import {
+  ContractualAdjustmentMode,
+  NonWorkingPeriodType
+} from '../models/non-working-period';
+
+const ABSENCE_TYPES: Exclude<NonWorkingPeriodType, 'Rest'>[] = [
+  'PaidLeave',
+  'SickLeave',
+  'UnpaidLeave',
+  'PublicHoliday',
+  'OtherAbsence'
+];
+
+const ADJUSTMENT_MODES: ContractualAdjustmentMode[] = [
+  'none',
+  'absence',
+  'manual'
+];
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +41,8 @@ export class SettingsService {
     clockingRounding: 'none',
     monthlyReportingMode: 'calendar-month',
     defaultWorkingDays: DEFAULT_WORKING_DAYS,
-    themePreference: 'system'
+    themePreference: 'system',
+    absenceAdjustmentPolicies: {}
   };
 
   private readonly state = signal<Settings>(
@@ -52,7 +71,17 @@ export class SettingsService {
         || settings?.themePreference === 'dark'
         || settings?.themePreference === 'system'
           ? settings.themePreference
-          : this.defaultSettings.themePreference
+          : this.defaultSettings.themePreference,
+      absenceAdjustmentPolicies: Object.fromEntries(
+        ABSENCE_TYPES
+          .map(type => [
+            type,
+            settings?.absenceAdjustmentPolicies?.[type]
+          ])
+          .filter(([, mode]) =>
+            ADJUSTMENT_MODES.includes(mode as ContractualAdjustmentMode)
+          )
+      )
     };
   }
 
@@ -96,6 +125,19 @@ export class SettingsService {
     this.state.update(settings => ({
       ...settings,
       themePreference
+    }));
+  }
+
+  updateAbsenceAdjustmentPolicy(
+    type: Exclude<NonWorkingPeriodType, 'Rest'>,
+    mode: ContractualAdjustmentMode
+  ): void {
+    this.state.update(settings => ({
+      ...settings,
+      absenceAdjustmentPolicies: {
+        ...settings.absenceAdjustmentPolicies,
+        [type]: mode
+      }
     }));
   }
 

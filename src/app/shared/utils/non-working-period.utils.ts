@@ -1,5 +1,6 @@
 import {NonWorkingPeriod} from '../../business/models/non-working-period';
 import {WorkDay} from '../../business/models/work-day';
+import {WorkSlot} from '../../business/models/work-slot';
 
 function toMinutes(value: string): number {
   const [hours, minutes] = value.split(':').map(Number);
@@ -86,4 +87,52 @@ export function getUniqueNonWorkingPeriods(
       .slice(0, index)
       .some(previous => nonWorkingPeriodsOverlap(previous, period))
   );
+}
+
+export function fullyCoversSlot(
+  slot: WorkSlot,
+  periods: NonWorkingPeriod[]
+): NonWorkingPeriod | undefined {
+  if (!slot.scheduled?.start || !slot.scheduled.end) {
+    return undefined;
+  }
+
+  const scheduledStart = toMinutes(slot.scheduled.start);
+  const scheduledEndRaw = toMinutes(slot.scheduled.end);
+  const scheduledEnd = scheduledEndRaw < scheduledStart
+    ? scheduledEndRaw + 1440
+    : scheduledEndRaw;
+  const candidates = periods.flatMap(period => {
+    const periodRange = range(period);
+    if (!periodRange) {
+      return [];
+    }
+
+    return [
+      periodRange,
+      [periodRange[0] - 1440, periodRange[1] - 1440],
+      [periodRange[0] + 1440, periodRange[1] + 1440]
+    ].map(item => ({
+      period,
+      range: item as [number, number]
+    })).filter(item =>
+      item.range[0] < scheduledEnd && item.range[1] > scheduledStart
+    );
+  });
+  const merged = candidates
+    .map(candidate => candidate.range)
+    .sort((first, second) => first[0] - second[0])
+    .reduce((result, item) => {
+      const last = result.at(-1);
+      if (!last || item[0] > last[1]) {
+        result.push([...item]);
+      } else {
+        last[1] = Math.max(last[1], item[1]);
+      }
+      return result;
+    }, [] as [number, number][]);
+
+  return merged.some(item =>
+    item[0] <= scheduledStart && item[1] >= scheduledEnd
+  ) ? candidates[0]?.period : undefined;
 }
