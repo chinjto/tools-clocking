@@ -24,10 +24,11 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.1;
+    opacity: 0.08;
     background:
-      radial-gradient(circle at 2px 2px, var(--color-primary) 1px, transparent 0) 0 0 / 16px 16px,
-      radial-gradient(circle at 10px 10px, var(--color-primary) 1px, transparent 0) 0 0 / 16px 16px;
+      radial-gradient(circle at 50% 100%, transparent 14px, var(--color-primary) 15px 16px, transparent 17px) 0 0 / 32px 16px,
+      radial-gradient(circle at 0 100%, transparent 14px, var(--color-primary) 15px 16px, transparent 17px) 16px 0 / 32px 16px,
+      radial-gradient(circle at 100% 100%, transparent 14px, var(--color-primary) 15px 16px, transparent 17px) 16px 0 / 32px 16px;
   }
 
   h1 {
@@ -42,6 +43,13 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--spacing-md);
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    margin-right: calc(var(--spacing-sm) * -1);
+    object-fit: contain;
   }
 
   .view-selector {
@@ -160,7 +168,18 @@ main {
 @media (max-width: 639px) {
   .brand {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: var(--spacing-sm);
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    margin-right: 0;
+  }
+
+  .brand .view-selector {
+    margin-left: auto;
   }
 
   .header-actions {
