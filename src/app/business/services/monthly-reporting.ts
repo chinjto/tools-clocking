@@ -24,6 +24,7 @@ import {
   computeProjectedDuration,
   computeTotalDuration
 } from '../../shared/utils/duration.utils';
+import {getConflictingNonWorkingPeriodUuids} from '../../shared/utils/non-working-period.utils';
 
 function getISOWeekday(date: string): Weekday {
   return (parseDate(date).getDay() || 7) as Weekday;
@@ -158,7 +159,9 @@ export function aggregateMonthlyReport(
       unresolvedAbsence: days.some(day => {
         const absence = computeNonWorkingDuration(day);
         const adjustment = computeContractualAdjustment(day);
-        return absence.unresolved || adjustment.unresolved;
+        return absence.unresolved
+          || adjustment.unresolved
+          || getConflictingNonWorkingPeriodUuids(day).size > 0;
       })
     });
   }

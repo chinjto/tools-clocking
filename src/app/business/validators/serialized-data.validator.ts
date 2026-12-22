@@ -89,6 +89,10 @@ function isNonWorkingPeriod(value: unknown): boolean {
       || value['durationResolution'] === 'manual'
     )
     && (
+      value['scheduleKnownNonWorking'] === undefined
+      || typeof value['scheduleKnownNonWorking'] === 'boolean'
+    )
+    && (
       value['contractualAdjustmentMode'] === undefined
       || value['contractualAdjustmentMode'] === 'none'
       || value['contractualAdjustmentMode'] === 'absence'

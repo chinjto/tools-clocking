@@ -52,89 +52,84 @@
   </div>
 
   <div class="week-summary">
-    <section class="summary-group">
-      <h3>Working time</h3>
-      <div class="metric">
-        <span class="metric-label">Worked</span>
-        <strong>{{ weeklyDuration() | duration }}</strong>
+    <div class="metric">
+      <span class="metric-label">Worked</span>
+      <strong>{{ weeklyDuration() | duration }}</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Scheduled</span>
+      <strong>{{ weeklyScheduledDuration() | duration }}</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Contract</span>
+      @if (planningMode()) {
+      <div class="contract-input">
+        <input
+          #hours
+          type="number"
+          min="0"
+          max="168"
+          step="1"
+          aria-label="Contract hours"
+          [value]="contractHours()"
+          (change)="updateContractHours(hours.valueAsNumber);
+                hours.value = contractHours().toString()"
+        />
+        <span>h</span>
+        <input
+          #minutes
+          type="number"
+          min="0"
+          max="59"
+          step="1"
+          aria-label="Contract minutes"
+          [value]="contractMinutes().toString().padStart(2, '0')"
+          (change)="updateContractMinutes(minutes.valueAsNumber);
+                minutes.value = contractMinutes().toString().padStart(2, '0')"
+        />
       </div>
-      <div class="metric">
-        <span class="metric-label">Scheduled</span>
-        <strong>{{ weeklyScheduledDuration() | duration }}</strong>
-      </div>
-      <div class="metric">
-        <span class="metric-label">Absence</span>
-        <strong>{{ weeklyAbsenceDuration() | duration }}</strong>
-      </div>
-    </section>
+      } @else {
+      <strong>{{ adjustedWeeklyContract() | duration }}</strong>
+      }
+      @if (weeklyContractAdjustment()) {
+      <small class="metric-detail">({{ weeklyContract() | duration }})</small>
+      }
+    </div>
+    <div class="metric">
+      <span class="metric-label">Projected</span>
+      <strong>{{ weeklyProjectedDuration() | duration }}</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Balance</span>
+      <strong
+        [class.positive]="!weeklyUnresolved() && weeklyDisplayedBalance() > 0"
+        [class.negative]="!weeklyUnresolved() && weeklyDisplayedBalance() < 0">
+        {{ weeklyDisplayedBalance() | duration:true }}
+      </strong>
+      <small class="metric-detail">
+        {{ weeklyComplete() ? 'Final' : 'Projected' }}
+      </small>
+    </div>
 
-    <section class="summary-group">
-      <h3>Contract</h3>
-      <div class="metric">
-        <span class="metric-label">Contract</span>
-        @if (planningMode()) {
-        <div class="contract-input">
-          <input
-            #hours
-            type="number"
-            min="0"
-            max="168"
-            step="1"
-            aria-label="Contract hours"
-            [value]="contractHours()"
-            (change)="updateContractHours(hours.valueAsNumber);
-                  hours.value = contractHours().toString()"
-          />
-          <span>h</span>
-          <input
-            #minutes
-            type="number"
-            min="0"
-            max="59"
-            step="1"
-            aria-label="Contract minutes"
-            [value]="contractMinutes().toString().padStart(2, '0')"
-            (change)="updateContractMinutes(minutes.valueAsNumber);
-                  minutes.value = contractMinutes().toString().padStart(2, '0')"
-          />
-        </div>
-        } @else {
-        <strong>{{ weeklyContract() | duration }}</strong>
-        }
-      </div>
-      <div class="metric">
-        <span class="metric-label">Adjustment</span>
-        <strong>{{ weeklyContractAdjustment() | duration }}</strong>
-      </div>
-      <div class="metric">
-        <span class="metric-label">Adjusted contract</span>
-        <strong>{{ adjustedWeeklyContract() | duration }}</strong>
-      </div>
-    </section>
+    @if (
+      weeklyAbsenceDuration()
+      || weeklyContractAdjustment()
+      || weeklyUnresolved()
+    ) {
+    <p class="secondary-information">
+      Absence: {{ weeklyAbsenceDuration() | duration }}
+      @if (weeklyUnresolved()) { · Unresolved }
+      @if (weeklyContractAdjustment()) {
+      · Contract adjustment: -{{ weeklyContractAdjustment() | duration }}
+      }
+    </p>
+    }
 
-    <section class="summary-group">
-      <h3>Balance and projection</h3>
-      <div class="metric">
-        <span class="metric-label">Actual balance</span>
-        <strong
-          [class.positive]="weeklyDifference() > 0"
-          [class.negative]="weeklyDifference() < 0">
-          {{ weeklyDifference() | duration:true }}
-        </strong>
-      </div>
-      <div class="metric">
-        <span class="metric-label">Projected total</span>
-        <strong>{{ weeklyProjectedDuration() | duration }}</strong>
-      </div>
-      <div class="metric">
-        <span class="metric-label">Projected balance</span>
-        <strong
-          [class.positive]="weeklyProjectedDifference() > 0"
-          [class.negative]="weeklyProjectedDifference() < 0">
-          {{ weeklyProjectedDifference() | duration:true }}
-        </strong>
-      </div>
-    </section>
+    @if (weeklyIncomplete()) {
+    <p class="completeness-indicator" role="status">
+      Missing or incomplete clocking records
+    </p>
+    }
 
     @if (weeklyUnresolved()) {
     <p class="provisional-warning" role="status">
@@ -188,42 +183,36 @@
         @if (day.date === today()) {
         <span class="today-badge">Today</span>
         }
+        @for (type of nonWorkingTypes(day); track type) {
+        <span class="status-icon" [title]="type" [attr.aria-label]="type">
+          @switch (type) {
+          @case ('Rest') { <svg lucideBedSingle aria-hidden="true"></svg> }
+          @case ('PaidLeave') { <svg lucidePlaneTakeoff aria-hidden="true"></svg> }
+          @case ('SickLeave') { <svg lucideHeartPulse aria-hidden="true"></svg> }
+          @case ('UnpaidLeave') { <svg lucideCalendar aria-hidden="true"></svg> }
+          @case ('PublicHoliday') { <svg lucidePartyPopper aria-hidden="true"></svg> }
+          @default { <svg lucideInfo aria-hidden="true"></svg> }
+          }
+        </span>
+        }
+        @if (warningFor(day) === 'Incomplete clocking') {
+        <span
+          class="status-icon warning"
+          [title]="warningLabel(day)"
+          [attr.aria-label]="warningLabel(day)">
+          <svg lucideClockAlert aria-hidden="true"></svg>
+        </span>
+        } @else if (warningFor(day)) {
+        <span
+          class="status-icon warning"
+          [title]="warningLabel(day)"
+          [attr.aria-label]="warningLabel(day)">
+          <svg lucideAlertTriangle aria-hidden="true"></svg>
+        </span>
+        }
       </h3>
       <span>{{ day.date | date:'dd/MM' }}</span>
     </header>
-
-    @if (nonWorkingTypes(day).length || warningFor(day)) {
-    <div class="day-status-icons">
-      @for (type of nonWorkingTypes(day); track type) {
-      <span class="status-icon" [title]="type" [attr.aria-label]="type">
-        @switch (type) {
-        @case ('Rest') { <svg lucideBedSingle aria-hidden="true"></svg> }
-        @case ('PaidLeave') { <svg lucidePlaneTakeoff aria-hidden="true"></svg> }
-        @case ('SickLeave') { <svg lucideHeartPulse aria-hidden="true"></svg> }
-        @case ('UnpaidLeave') { <svg lucideCalendar aria-hidden="true"></svg> }
-        @case ('PublicHoliday') { <svg lucidePartyPopper aria-hidden="true"></svg> }
-        @default { <svg lucideInfo aria-hidden="true"></svg> }
-        }
-      </span>
-      }
-
-      @if (warningFor(day) === 'Incomplete clocking') {
-      <span
-        class="status-icon warning"
-        [title]="warningLabel(day)"
-        [attr.aria-label]="warningLabel(day)">
-        <svg lucideClockAlert aria-hidden="true"></svg>
-      </span>
-      } @else if (warningFor(day)) {
-      <span
-        class="status-icon warning"
-        [title]="warningLabel(day)"
-        [attr.aria-label]="warningLabel(day)">
-        <svg lucideAlertTriangle aria-hidden="true"></svg>
-      </span>
-      }
-    </div>
-    }
 
     <tile-work-day
       [workDay]="day"

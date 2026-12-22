@@ -37,4 +37,33 @@ describe('WorkDayTile', () => {
     expect(element.querySelector('.non-working-periods')).toBeNull();
     expect(element.textContent).not.toContain('No non-working periods');
   });
+
+  it('suppresses the empty slot message for a full-day declaration', () => {
+    fixture.componentRef.setInput('workDay', {
+      date: '2026-12-07',
+      slots: [],
+      nonWorkingPeriods: [{
+        uuid: '123e4567-e89b-12d3-a456-426614174000',
+        type: 'Rest',
+        fullDay: true,
+        durationResolution: 'automatic',
+        durationMinutes: null,
+        contractualAdjustmentMode: 'none',
+        contractualAdjustmentMinutes: 0
+      }]
+    });
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).not.toContain('No work slots');
+    expect(
+      Array.from(element.children).findIndex(
+        item => item.classList.contains('day-actions')
+      )
+    ).toBeGreaterThan(
+      Array.from(element.children).findIndex(
+        item => item.classList.contains('non-working-periods')
+      )
+    );
+  });
 });

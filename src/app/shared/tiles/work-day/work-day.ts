@@ -32,6 +32,10 @@ import {
 } from '@lucide/angular';
 import {FormsModule} from '@angular/forms';
 import {NON_WORKING_PERIOD_ICONS} from '../../constants/non-working-icons';
+import {
+  getConflictingNonWorkingPeriodUuids,
+  getNonWorkingPeriodConflict
+} from '../../utils/non-working-period.utils';
 
 interface NonWorkingPeriodDraft {
   uuid: string;
@@ -40,6 +44,7 @@ interface NonWorkingPeriodDraft {
   start: string;
   end: string;
   durationResolution: 'automatic' | 'manual';
+  scheduleKnownNonWorking: boolean;
   durationHours: number;
   durationMinutes: number;
   contractualAdjustmentMode: 'none' | 'absence' | 'manual';
@@ -91,6 +96,7 @@ export class WorkDayTile {
     start: '',
     end: '',
     durationResolution: 'automatic' as 'automatic' | 'manual',
+    scheduleKnownNonWorking: false,
     durationHours: 0,
     durationMinutes: 0,
     contractualAdjustmentMode: 'none' as 'none' | 'absence' | 'manual',
@@ -98,6 +104,10 @@ export class WorkDayTile {
     adjustmentMinutes: 0
   });
   protected readonly editingPeriodUuid = signal<string | null>(null);
+  protected readonly validationMessage = signal('');
+  protected readonly conflictingPeriodUuids = computed(() =>
+    getConflictingNonWorkingPeriodUuids(this.workDay())
+  );
 
   protected addSlot(): void {
     this.workDay.update(day => ({
@@ -193,6 +203,7 @@ export class WorkDayTile {
 
   protected openNonWorkingDialog(type: NonWorkingPeriodType = 'PaidLeave'): void {
     this.editingPeriodUuid.set(null);
+    this.validationMessage.set('');
     this.draft.set({
       uuid: crypto.randomUUID(),
       type,
@@ -200,6 +211,7 @@ export class WorkDayTile {
       start: '',
       end: '',
       durationResolution: 'automatic',
+      scheduleKnownNonWorking: false,
       durationHours: 0,
       durationMinutes: 0,
       contractualAdjustmentMode: 'none',
@@ -214,6 +226,7 @@ export class WorkDayTile {
     const adjustment = period.contractualAdjustmentMinutes ?? 0;
 
     this.editingPeriodUuid.set(period.uuid);
+    this.validationMessage.set('');
     this.draft.set({
       uuid: period.uuid,
       type: period.type,
@@ -221,6 +234,8 @@ export class WorkDayTile {
       start: period.timeSlot?.start ?? '',
       end: period.timeSlot?.end ?? '',
       durationResolution: this.durationResolution(period),
+      scheduleKnownNonWorking:
+        period.type === 'Rest' || !!period.scheduleKnownNonWorking,
       durationHours: Math.floor(duration / 60),
       durationMinutes: duration % 60,
       contractualAdjustmentMode: this.contractualAdjustmentMode(period),
@@ -238,6 +253,7 @@ export class WorkDayTile {
     key: K,
     value: NonWorkingPeriodDraft[K]
   ): void {
+    this.validationMessage.set('');
     this.draft.update(draft => ({
       ...draft,
       [key]: value
@@ -264,6 +280,8 @@ export class WorkDayTile {
         : draft.durationResolution === 'manual'
           ? draft.durationHours * 60 + draft.durationMinutes
           : null,
+      scheduleKnownNonWorking:
+        draft.type !== 'Rest' && draft.scheduleKnownNonWorking,
       contractualAdjustmentMode: draft.type === 'Rest'
         ? 'none'
         : draft.contractualAdjustmentMode,
@@ -272,6 +290,18 @@ export class WorkDayTile {
           ? draft.adjustmentHours * 60 + draft.adjustmentMinutes
           : 0
     };
+
+    const conflict = getNonWorkingPeriodConflict(
+      this.workDay(),
+      period
+    );
+
+    if (conflict) {
+      this.validationMessage.set(
+        `This period overlaps ${this.iconLabel(conflict.type)}.`
+      );
+      return;
+    }
 
     if (this.editingPeriodUuid()) {
       this.updateNonWorkingPeriod(this.editingPeriodUuid()!, period);
@@ -294,6 +324,16 @@ export class WorkDayTile {
     }
 
     return `${period.timeSlot?.start || '--:--'} → ${period.timeSlot?.end || '--:--'}`;
+  }
+
+  protected hasFullDayPeriod(): boolean {
+    return (this.workDay().nonWorkingPeriods ?? []).some(
+      period => period.fullDay
+    );
+  }
+
+  protected isConflicting(period: NonWorkingPeriod): boolean {
+    return this.conflictingPeriodUuids().has(period.uuid);
   }
 
 }

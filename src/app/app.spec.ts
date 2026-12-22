@@ -93,8 +93,8 @@ describe('App', () => {
           ?.querySelector('strong')?.textContent?.trim();
 
       expect(metric('Worked')).toBe('8h00');
-      expect(metric('Projected total')).toBe('8h00');
-      expect(metric('Projected balance')).toBe('-27h00');
+      expect(metric('Projected')).toBe('8h00');
+      expect(metric('Balance')).toBe('-27h00');
       expect(element.querySelector('.day .duration-row strong')?.textContent?.trim())
         .toBe('8h00');
       expect(element.querySelector('.day .cumulative strong')?.textContent?.trim())

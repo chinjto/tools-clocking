@@ -349,6 +349,43 @@ describe('monthly reporting', () => {
     expect(report.absenceMinutes).toBe(0);
     expect(report.unresolvedAbsence).toBeTrue();
   });
+
+  it('keeps imported duplicate periods visible as unreliable without doubling totals', () => {
+    const workWeek = week('2026-12-07', 2100);
+    workWeek.days[0].nonWorkingPeriods = [
+      {
+        uuid: '123e4567-e89b-12d3-a456-426614174020',
+        type: 'SickLeave',
+        fullDay: true,
+        durationResolution: 'manual',
+        durationMinutes: 480,
+        contractualAdjustmentMode: 'absence',
+        contractualAdjustmentMinutes: 0
+      },
+      {
+        uuid: '123e4567-e89b-12d3-a456-426614174021',
+        type: 'SickLeave',
+        fullDay: true,
+        durationResolution: 'manual',
+        durationMinutes: 480,
+        contractualAdjustmentMode: 'absence',
+        contractualAdjustmentMinutes: 0
+      }
+    ];
+
+    const report = aggregateMonthlyReport(
+      [workWeek],
+      2026,
+      12,
+      'full-weeks-first-day',
+      [1, 2, 3, 4, 5],
+      configuration
+    );
+
+    expect(report.absenceMinutes).toBe(480);
+    expect(report.contractualAdjustmentMinutes).toBe(480);
+    expect(report.unresolvedAbsence).toBeTrue();
+  });
 });
 
 function computeSlotDuration(

@@ -17,31 +17,18 @@
     </button>
   </div>
   } @empty {
+  @if (!hasFullDayPeriod()) {
   <p class="empty-state">No work slots</p>
   }
-</div>
-
-<div class="day-actions">
-  <button
-    class="add-slot"
-    type="button"
-    (click)="addSlot()"
-  >
-    + Add slot
-  </button>
-  <button
-    class="add-slot"
-    type="button"
-    (click)="openNonWorkingDialog()"
-  >
-    + Absence
-  </button>
+  }
 </div>
 
 @if (nonWorkingPeriods().length) {
 <section class="non-working-periods">
   @for (period of nonWorkingPeriods(); track period.uuid) {
-  <article class="non-working-period">
+  <article
+    class="non-working-period"
+    [class.conflicting]="isConflicting(period)">
     <span
       class="period-icon"
       [attr.aria-label]="iconLabel(period.type)"
@@ -79,6 +66,11 @@
       </small>
       }
       }
+      @if (isConflicting(period)) {
+      <small class="unresolved">
+        Conflicting declaration — edit or remove it.
+      </small>
+      }
     </div>
 
     <div class="period-buttons">
@@ -103,6 +95,23 @@
   }
 </section>
 }
+
+<div class="day-actions">
+  <button
+    class="add-slot"
+    type="button"
+    (click)="addSlot()"
+  >
+    + Add slot
+  </button>
+  <button
+    class="add-slot"
+    type="button"
+    (click)="openNonWorkingDialog()"
+  >
+    + Absence
+  </button>
+</div>
 
 <dialog #nonWorkingDialog class="period-dialog" aria-labelledby="period-dialog-title">
   <h4 id="period-dialog-title">
@@ -153,6 +162,19 @@
   }
 
   @if (draft().type !== 'Rest') {
+  @if (draft().durationResolution === 'automatic') {
+  <label class="checkbox-row">
+    <input
+      type="checkbox"
+      [checked]="draft().scheduleKnownNonWorking"
+      (change)="updateDraft(
+        'scheduleKnownNonWorking',
+        $any($event.target).checked
+      )">
+    Known non-working day
+  </label>
+  }
+
   <label>
     Duration
     <select
@@ -227,6 +249,10 @@
     </label>
   </div>
   }
+  }
+
+  @if (validationMessage()) {
+  <p class="dialog-error" role="alert">{{ validationMessage() }}</p>
   }
 
   <div class="dialog-actions">

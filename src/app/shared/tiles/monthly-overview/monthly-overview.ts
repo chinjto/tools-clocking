@@ -23,6 +23,7 @@ import {
 } from '../../../business/models/reporting-configuration';
 import {MonthlyWeekReport} from '../../../business/models/monthly-report';
 import {LucideAlertTriangle, LucideClockAlert} from '@lucide/angular';
+import {getDayWarning} from '../../utils/day-status.utils';
 
 @Component({
   selector: 'tile-monthly-overview',
@@ -85,6 +86,9 @@ export class MonthlyOverviewTile {
   protected readonly projectedDifference = computed(() =>
     this.report().projectedMinutes - this.report().adjustedContractualMinutes
   );
+  protected readonly displayedDifference = computed(() =>
+    this.isComplete() ? this.actualDifference() : this.projectedDifference()
+  );
   protected readonly progressScale = computed(() =>
     Math.max(
       1,
@@ -106,6 +110,22 @@ export class MonthlyOverviewTile {
     const current = new Date();
     return current.getFullYear() === this.month().getFullYear()
       && current.getMonth() === this.month().getMonth();
+  });
+
+  protected readonly isComplete = computed(() => {
+    const today = new Date().toLocaleDateString('sv-SE');
+    return this.report().period.end < today
+      && !this.report().unresolvedAbsence
+      && !this.report().weeks.some(week =>
+        this.weekDays(week).some(day => !!getDayWarning(day, today))
+      );
+  });
+
+  protected readonly isIncomplete = computed(() => {
+    const today = new Date().toLocaleDateString('sv-SE');
+    return this.report().weeks.some(week =>
+      this.weekDays(week).some(day => !!getDayWarning(day, today))
+    );
   });
 
   protected openConfiguration(): void {
@@ -163,5 +183,30 @@ export class MonthlyOverviewTile {
 
   protected modeLabel(mode: MonthlyMode): string {
     return this.modeLabels[mode];
+  }
+
+  protected weekComplete(week: MonthlyWeekReport): boolean {
+    const today = new Date().toLocaleDateString('sv-SE');
+    return week.effectiveEnd < today
+      && !week.unresolvedAbsence
+      && !this.weekIncomplete(week);
+  }
+
+  protected weekIncomplete(week: MonthlyWeekReport): boolean {
+    const today = new Date().toLocaleDateString('sv-SE');
+    return this.weekDays(week).some(day => !!getDayWarning(day, today));
+  }
+
+  protected weekBalance(week: MonthlyWeekReport): number {
+    return this.weekComplete(week)
+      ? week.actualMinutes - week.adjustedContractualMinutes
+      : week.projectedMinutes - week.adjustedContractualMinutes;
+  }
+
+  private weekDays(week: MonthlyWeekReport) {
+    return week.week.days.filter(day =>
+      day.date >= week.effectiveStart
+      && day.date <= week.effectiveEnd
+    );
   }
 }

@@ -23,6 +23,7 @@ import {
   LucidePlaneTakeoff
 } from '@lucide/angular';
 import {DAY_WARNING_ICONS} from '../../constants/non-working-icons';
+import {getConflictingNonWorkingPeriodUuids} from '../../utils/non-working-period.utils';
 
 @Component({
   selector: 'tile-work-week',
@@ -130,7 +131,18 @@ export class WorkWeekTile {
     this.days().some(day =>
       computeNonWorkingDuration(day).unresolved
       || computeContractualAdjustment(day).unresolved
+      || getConflictingNonWorkingPeriodUuids(day).size > 0
     )
+  );
+
+  protected readonly weeklyIncomplete = computed(() =>
+    this.days().some(day => !!getDayWarning(day, this.today()))
+  );
+
+  protected readonly weeklyComplete = computed(() =>
+    this.days()[6].date < this.today()
+    && !this.weeklyIncomplete()
+    && !this.weeklyUnresolved()
   );
 
   protected readonly adjustedWeeklyContract = computed(() =>
@@ -143,6 +155,12 @@ export class WorkWeekTile {
 
   protected readonly weeklyProjectedDifference = computed(() =>
     this.weeklyProjectedDuration() - this.adjustedWeeklyContract()
+  );
+
+  protected readonly weeklyDisplayedBalance = computed(() =>
+    this.weeklyComplete()
+      ? this.weeklyDifference()
+      : this.weeklyProjectedDifference()
   );
 
   protected readonly progressScale = computed(() =>

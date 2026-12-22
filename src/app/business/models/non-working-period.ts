@@ -18,6 +18,7 @@ export interface NonWorkingPeriod {
   timeSlot?: TimeSlot;
   durationResolution?: NonWorkingDurationResolution;
   durationMinutes: number | null;
+  scheduleKnownNonWorking?: boolean;
   contractualAdjustmentMode?: ContractualAdjustmentMode;
   contractualAdjustmentMinutes: number;
 }

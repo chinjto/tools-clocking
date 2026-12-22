@@ -86,8 +86,8 @@
 
 .week-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-sm);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
 
   padding: var(--spacing-md) var(--spacing-sm);
 
@@ -99,9 +99,11 @@
 
 .metric {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
+  grid-column: span 2;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--spacing-xs);
 
   .metric-label {
     color: var(--color-text-muted);
@@ -124,24 +126,18 @@
 }
 
 .metric + .metric {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
 }
 
-.summary-group {
-  min-width: 0;
-  padding: var(--spacing-xs);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+.metric:nth-child(n + 4) {
+  grid-column: span 3;
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--spacing-xs);
+}
 
-  h3 {
-    margin-bottom: var(--spacing-xs);
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
+.metric-detail {
+  color: var(--color-text-muted);
+  font-size: 0.65rem;
 }
 
 .day-header {
@@ -164,15 +160,10 @@
   }
 }
 
-.day-status-icons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: var(--spacing-sm);
-}
-
 .status-icon {
-  display: grid;
+  display: inline-grid;
+  flex: 0 0 auto;
+  vertical-align: middle;
   place-items: center;
 
   width: 20px;
@@ -260,10 +251,30 @@ tile-work-day {
   }
 }
 
+.secondary-information,
+.completeness-indicator {
+  grid-column: 1 / -1;
+  margin-top: var(--spacing-xs);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.completeness-indicator {
+  color: var(--color-warning);
+}
+
 @media (min-width: 1024px) {
   .week-summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     min-width: 640px;
+  }
+
+  .metric,
+  .metric:nth-child(n + 4) {
+    grid-column: auto;
+    margin-top: 0;
+    border-top: 0;
   }
 }
 

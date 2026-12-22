@@ -2,6 +2,7 @@ import {TimeSlot} from '../../business/models/time-slot';
 import {WorkSlot} from '../../business/models/work-slot';
 import {NonWorkingPeriod} from '../../business/models/non-working-period';
 import {WorkDay} from '../../business/models/work-day';
+import {getUniqueNonWorkingPeriods} from './non-working-period.utils';
 
 interface ResolvedTotal {
   resolvedMinutes: number;
@@ -186,6 +187,10 @@ export function resolveNonWorkingDuration(
     return 0;
   }
 
+  if (period.scheduleKnownNonWorking) {
+    return 0;
+  }
+
   if (scheduledSlotsAvailable(day)) {
     if (period.fullDay) {
       return computeTotalDuration(
@@ -211,7 +216,7 @@ export function computeNonWorkingDuration(day: WorkDay): {
   resolvedMinutes: number;
   unresolved: boolean;
 } {
-  return (day.nonWorkingPeriods ?? [])
+  return getUniqueNonWorkingPeriods(day.nonWorkingPeriods ?? [])
     .filter(period => period.type !== 'Rest')
     .reduce<ResolvedTotal>((result, period) => {
       const duration = resolveNonWorkingDuration(day, period);
@@ -251,7 +256,8 @@ export function computeContractualAdjustment(day: WorkDay): {
   resolvedMinutes: number;
   unresolved: boolean;
 } {
-  return (day.nonWorkingPeriods ?? []).reduce<ResolvedTotal>((result, period) => {
+  return getUniqueNonWorkingPeriods(day.nonWorkingPeriods ?? [])
+    .reduce<ResolvedTotal>((result, period) => {
     const adjustment = resolveContractualAdjustment(day, period);
     return adjustment === null
       ? {...result, unresolved: true}

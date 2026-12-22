@@ -1,4 +1,5 @@
 import {
+  computeContractualAdjustment,
   computeNonWorkingDuration,
   computeProjectedDuration,
   resolveContractualAdjustment,
@@ -162,5 +163,40 @@ describe('duration utils', () => {
     period.contractualAdjustmentMode = 'manual';
     period.contractualAdjustmentMinutes = 120;
     expect(resolveContractualAdjustment(day, period)).toBe(120);
+  });
+
+  it('does not double imported overlapping absence or adjustment values', () => {
+    const first = absence({
+      durationResolution: 'manual',
+      durationMinutes: 480,
+      contractualAdjustmentMode: 'absence'
+    });
+    const duplicate = absence({
+      uuid: '123e4567-e89b-12d3-a456-426614174002',
+      durationResolution: 'manual',
+      durationMinutes: 480,
+      contractualAdjustmentMode: 'absence'
+    });
+    const day = scheduledDay([first, duplicate]);
+
+    expect(computeNonWorkingDuration(day)).toEqual({
+      resolvedMinutes: 480,
+      unresolved: false
+    });
+    expect(computeContractualAdjustment(day)).toEqual({
+      resolvedMinutes: 480,
+      unresolved: false
+    });
+  });
+
+  it('resolves an absence on a known non-working day to zero', () => {
+    const period = absence({scheduleKnownNonWorking: true});
+    const day = scheduledDay([period], []);
+
+    expect(resolveNonWorkingDuration(day, period)).toBe(0);
+    expect(computeNonWorkingDuration(day)).toEqual({
+      resolvedMinutes: 0,
+      unresolved: false
+    });
   });
 });
