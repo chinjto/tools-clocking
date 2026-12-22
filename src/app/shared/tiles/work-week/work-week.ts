@@ -17,13 +17,17 @@ import {
   LucideBedSingle,
   LucideCalendar,
   LucideClockAlert,
+  LucideEllipsisVertical,
   LucideHeartPulse,
   LucideInfo,
   LucidePartyPopper,
   LucidePlaneTakeoff
 } from '@lucide/angular';
 import {DAY_WARNING_ICONS} from '../../constants/non-working-icons';
-import {getConflictingNonWorkingPeriodUuids} from '../../utils/non-working-period.utils';
+import {
+  fullyCoversSlot,
+  getConflictingNonWorkingPeriodUuids
+} from '../../utils/non-working-period.utils';
 
 @Component({
   selector: 'tile-work-week',
@@ -38,7 +42,8 @@ import {getConflictingNonWorkingPeriodUuids} from '../../utils/non-working-perio
     LucidePartyPopper,
     LucideInfo,
     LucideAlertTriangle,
-    LucideClockAlert
+    LucideClockAlert,
+    LucideEllipsisVertical
   ],
   templateUrl: './work-week.html',
   styleUrl: './work-week.scss',
@@ -253,6 +258,27 @@ export class WorkWeekTile {
     return Array.from(
       new Set((day.nonWorkingPeriods ?? []).map(period => period.type))
     );
+  }
+
+  protected canShowAdditionalAbsenceMenu(day: WorkDay): boolean {
+    const periods = day.nonWorkingPeriods ?? [];
+
+    if (periods.some(period => period.fullDay)) {
+      return false;
+    }
+
+    const scheduled = day.slots.filter(slot =>
+      !!slot.scheduled?.start && !!slot.scheduled.end
+    );
+
+    const canAddAbsence = scheduled.length === 0
+      || scheduled.some(slot =>
+        !slot.cancelled
+        && !(slot.actual?.start && slot.actual.end)
+        && !fullyCoversSlot(slot, periods)
+      );
+
+    return !canAddAbsence;
   }
 
 }

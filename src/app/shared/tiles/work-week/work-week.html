@@ -211,10 +211,29 @@
         </span>
         }
       </h3>
-      <span>{{ day.date | date:'dd/MM' }}</span>
+      <div class="day-header-meta">
+        <span>{{ day.date | date:'dd/MM' }}</span>
+        @if (canShowAdditionalAbsenceMenu(day)) {
+        <details #dayMenu class="day-menu">
+          <summary
+            aria-label="More day actions"
+            title="More day actions">
+            <svg lucideEllipsisVertical aria-hidden="true"></svg>
+          </summary>
+          <div class="day-menu-panel">
+            <button
+              type="button"
+              (click)="dayTile.openAdditionalAbsenceFromMenu(); dayMenu.open = false">
+              + Absence
+            </button>
+          </div>
+        </details>
+        }
+      </div>
     </header>
 
     <tile-work-day
+      #dayTile
       [workDay]="day"
       (workDayChange)="updateWorkDay($event)"
       [cumulativeDuration]="cumulativeDurations()[$index]"

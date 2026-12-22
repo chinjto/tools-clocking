@@ -58,7 +58,6 @@ describe('WorkDayTile', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).not.toContain('No work slots');
     expect(element.querySelector('.day-actions')).toBeNull();
-    expect(element.querySelector('.additional-absence')).toBeNull();
   });
 
   it('hides the absence action after all scheduled slots resolve', () => {
@@ -73,9 +72,10 @@ describe('WorkDayTile', () => {
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.day-actions')?.classList.contains('single'))
+      .toBeTrue();
     expect(element.querySelectorAll('.day-actions button').length).toBe(1);
     expect(element.textContent).not.toContain('+ Absence');
-    expect(element.textContent).toContain('+ Additional absence');
   });
 
   it('keeps absence available for days without scheduled slots', () => {

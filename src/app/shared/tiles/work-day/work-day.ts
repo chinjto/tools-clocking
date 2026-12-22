@@ -140,11 +140,6 @@ export class WorkDayTile {
         )
       );
   });
-  protected readonly showAdditionalAbsence = computed(() =>
-    !this.canAddAbsence()
-    && this.canAddSlot()
-  );
-
   protected addSlot(): void {
     this.workDay.update(day => ({
       ...day,
@@ -387,6 +382,10 @@ export class WorkDayTile {
 
   protected isConflicting(period: NonWorkingPeriod): boolean {
     return this.conflictingPeriodUuids().has(period.uuid);
+  }
+
+  openAdditionalAbsenceFromMenu(): void {
+    this.openNonWorkingDialog();
   }
 
 }

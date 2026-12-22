@@ -160,6 +160,24 @@
   }
 }
 
+.day-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.day-menu {
+  position: relative;
+
+  summary {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+  }
+}
+
 .status-icon {
   display: inline-grid;
   flex: 0 0 auto;

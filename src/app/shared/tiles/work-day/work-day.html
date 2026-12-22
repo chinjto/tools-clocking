@@ -122,15 +122,6 @@
 </div>
 }
 
-@if (showAdditionalAbsence()) {
-<button
-  type="button"
-  class="additional-absence"
-  (click)="openNonWorkingDialog()">
-  + Additional absence
-</button>
-}
-
 <dialog #nonWorkingDialog class="period-dialog" aria-labelledby="period-dialog-title">
   <h4 id="period-dialog-title">
     {{ editingPeriodUuid() ? 'Edit non-working period' : 'Add non-working period' }}

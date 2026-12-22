@@ -86,4 +86,29 @@ describe('WorkWeekTile', () => {
     expect(balance?.querySelector('.metric-detail')?.textContent?.trim())
       .toBe('Final');
   });
+
+  it('shows a compact day-header menu for exceptional absence actions', () => {
+    const days = Array.from({length: 7}, (_, index) => ({
+      date: `2026-12-${String(index + 7).padStart(2, '0')}`,
+      slots: index === 0
+        ? [{
+          uuid: '123e4567-e89b-12d3-a456-426614174000',
+          scheduled: {start: '09:00', end: '17:00'},
+          actual: {start: '09:00', end: '16:30'}
+        }]
+        : [],
+      nonWorkingPeriods: []
+    }));
+
+    fixture.componentRef.setInput('week', {
+      weeklyContract: 2100,
+      days
+    });
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.day-menu')).not.toBeNull();
+    expect(element.querySelector('.day-menu-panel button')?.textContent?.trim())
+      .toBe('+ Absence');
+  });
 });
