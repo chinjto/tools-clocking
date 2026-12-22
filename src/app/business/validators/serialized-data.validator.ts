@@ -103,6 +103,12 @@ function isSettings(value: unknown): boolean {
     && (
       value['defaultWorkingDays'] === undefined
       || isWeekdays(value['defaultWorkingDays'])
+    )
+    && (
+      value['themePreference'] === undefined
+      || value['themePreference'] === 'system'
+      || value['themePreference'] === 'light'
+      || value['themePreference'] === 'dark'
     );
 }
 

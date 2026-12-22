@@ -1,12 +1,14 @@
 import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {DataManagementService} from '../../../business/services/data-management';
+import {SettingsService} from '../../../business/services/settings';
 import {SettingsDialog} from './settings';
 
 describe('SettingsDialog', () => {
   let component: SettingsDialog;
   let fixture: ComponentFixture<SettingsDialog>;
   let dataManagement: DataManagementService;
+  let settingsService: SettingsService;
   let element: HTMLElement;
 
   beforeEach(async () => {
@@ -18,6 +20,7 @@ describe('SettingsDialog', () => {
     fixture = TestBed.createComponent(SettingsDialog);
     component = fixture.componentInstance;
     dataManagement = TestBed.inject(DataManagementService);
+    settingsService = TestBed.inject(SettingsService);
     element = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
   });
@@ -86,5 +89,19 @@ describe('SettingsDialog', () => {
     expect(
       element.querySelector<HTMLDialogElement>('dialog')?.open
     ).toBeFalse();
+  });
+
+  it('updates theme preference from settings', () => {
+    component.open();
+    fixture.detectChanges();
+
+    const themeSelect = element.querySelector<HTMLSelectElement>(
+      '#theme-preference'
+    )!;
+
+    themeSelect.value = 'dark';
+    themeSelect.dispatchEvent(new Event('change'));
+
+    expect(settingsService.settings().themePreference).toBe('dark');
   });
 });

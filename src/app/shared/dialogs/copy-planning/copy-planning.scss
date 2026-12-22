@@ -103,7 +103,7 @@ button {
 
   &.primary {
     background: var(--color-primary);
-    color: white;
+    color: var(--color-surface);
     border-color: var(--color-primary);
 
     &:hover:not(:disabled) {

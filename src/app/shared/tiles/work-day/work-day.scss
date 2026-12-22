@@ -50,7 +50,7 @@
   font-weight: 500;
 
   &:hover {
-    background: rgb(37 99 235 / 5%);
+    background: var(--color-primary-soft);
   }
 }
 
@@ -71,7 +71,7 @@
   font-size: 1.25rem;
 
   &:hover {
-    background: rgb(220 38 38 / 8%);
+    background: var(--color-danger-soft);
     color: var(--color-danger);
   }
 }
@@ -93,6 +93,7 @@
 
   strong {
     font-size: 1.125rem;
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 }
@@ -134,7 +135,7 @@
 }
 
 .cumulative {
-  color: var(--text-muted, #64748b);
+  color: var(--color-text-muted);
   font-size: 0.8rem;
 
   strong {
@@ -157,6 +158,7 @@
   }
 
   .scheduled {
+    font-family: var(--font-mono);
     color: var(--color-text-muted);
     font-weight: 400;
   }

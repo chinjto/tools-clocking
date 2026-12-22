@@ -4,6 +4,8 @@
 }
 
 .app-header {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -14,11 +16,26 @@
 
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.08;
+    background:
+      radial-gradient(circle at 50% 100%, transparent 14px, var(--color-primary) 15px 16px, transparent 17px) 0 0 / 32px 16px,
+      radial-gradient(circle at 0 100%, transparent 14px, var(--color-primary) 15px 16px, transparent 17px) 16px 0 / 32px 16px,
+      radial-gradient(circle at 100% 100%, transparent 14px, var(--color-primary) 15px 16px, transparent 17px) 16px 0 / 32px 16px;
+  }
 
   h1 {
     font-size: 1.5rem;
     font-weight: 700;
     letter-spacing: -0.04em;
+    color: var(--color-brand);
   }
 
   .brand {
@@ -26,6 +43,13 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--spacing-md);
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    margin-right: calc(var(--spacing-sm) * -1);
+    object-fit: contain;
   }
 
   .view-selector {
@@ -70,7 +94,7 @@
 
     &.active {
       background: var(--color-primary);
-      color: #fff;
+      color: var(--color-surface);
     }
   }
 
@@ -83,11 +107,11 @@
   .clock-button {
     padding: 0.6rem 1rem;
 
-    border: 1px solid #15803d;
+    border: 1px solid var(--color-success);
     border-radius: 0.5rem;
 
-    background: #15803d;
-    color: #fff;
+    background: var(--color-success);
+    color: var(--color-surface);
 
     font: inherit;
     font-size: 0.875rem;
@@ -97,8 +121,8 @@
     white-space: nowrap;
 
     &.clocked-in {
-      background: #b91c1c;
-      border-color: #b91c1c;
+      background: var(--color-danger);
+      border-color: var(--color-danger);
     }
   }
 }
@@ -135,7 +159,7 @@ main {
   border-radius: 0.5rem;
 
   background: transparent;
-  color: inherit;
+  color: var(--color-text-muted);
 
   font-size: 1.4rem;
   cursor: pointer;
@@ -144,7 +168,18 @@ main {
 @media (max-width: 639px) {
   .brand {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: var(--spacing-sm);
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    margin-right: 0;
+  }
+
+  .brand .view-selector {
+    margin-left: auto;
   }
 
   .header-actions {

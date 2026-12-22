@@ -135,7 +135,7 @@ h2 {
   background: linear-gradient(
     to top,
     var(--color-surface) 70%,
-    rgb(255 255 255 / 0%)
+    transparent
   );
 }
 
@@ -156,7 +156,7 @@ button {
 
   &.primary {
     background: var(--color-primary);
-    color: white;
+    color: var(--color-surface);
     border-color: var(--color-primary);
 
     &:hover:not(:disabled) {
@@ -166,11 +166,11 @@ button {
 
   &.danger {
     background: var(--color-danger);
-    color: white;
+    color: var(--color-surface);
     border-color: var(--color-danger);
 
     &:hover:not(:disabled) {
-      background: var(--color-danger, #dc2626);
+      background: var(--color-danger);
     }
   }
 }
@@ -326,11 +326,11 @@ button {
 }
 
 .import-error {
-  color: var(--color-danger, #dc2626);
+  color: var(--color-danger);
 }
 
 .import-success {
-  color: var(--color-success, #16a34a);
+  color: var(--color-success);
 }
 
 button:disabled {

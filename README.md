@@ -56,6 +56,7 @@ No account. No backend. No subscription.
 
 - Responsive interface for desktop, tablet and mobile
 - Quick navigation to the current week and day
+- Dual theme support (Tokyo Midnight and Kyoto Paper)
 - No installation or registration required
 
 ## Privacy and data ownership
@@ -114,6 +115,28 @@ ng build
 ```
 
 Build artifacts are generated in the `dist/` directory.
+
+### Regenerate design screenshots
+
+Clocking provides deterministic Playwright screenshot generation for:
+
+- Weekly and monthly views
+- Light and dark themes
+- Desktop (`1440x900`) and mobile (`390x844`) viewports
+
+Install the browser once:
+
+```bash
+npx playwright install chromium
+```
+
+Generate all reference screenshots:
+
+```bash
+npm run screenshots:generate
+```
+
+Screenshots are written to `e2e/screenshots/`.
 
 ## Roadmap
 
