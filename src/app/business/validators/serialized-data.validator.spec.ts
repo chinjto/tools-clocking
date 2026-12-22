@@ -85,7 +85,9 @@ describe('serialized data validator', () => {
                   uuid: '123e4567-e89b-12d3-a456-426614174001',
                   type: 'PaidLeave',
                   fullDay: true,
+                  durationResolution: 'automatic',
                   durationMinutes: 480,
+                  contractualAdjustmentMode: 'absence',
                   contractualAdjustmentMinutes: 0
                 },
                 {
@@ -93,7 +95,9 @@ describe('serialized data validator', () => {
                   type: 'OtherAbsence',
                   fullDay: false,
                   timeSlot: {start: '14:00', end: '16:00'},
+                  durationResolution: 'manual',
                   durationMinutes: null,
+                  contractualAdjustmentMode: 'manual',
                   contractualAdjustmentMinutes: 60
                 }
               ]

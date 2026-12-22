@@ -90,7 +90,19 @@
     }
 
     <label>
-      Duration (min)
+      Duration
+      <select
+        [ngModel]="durationResolution(period)"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="setDurationResolution(period, $event)">
+        <option value="automatic">Automatic</option>
+        <option value="manual">Manual override</option>
+      </select>
+    </label>
+
+    @if (durationResolution(period) === 'manual') {
+    <label>
+      Manual duration (min)
       <input
         type="number"
         min="0"
@@ -101,9 +113,31 @@
         })"
       >
     </label>
+    } @else {
+    <span class="resolved-duration">
+      @if (resolvedDuration(period) !== null) {
+      {{ resolvedDuration(period)! | duration }}
+      } @else {
+      Unresolved
+      }
+    </span>
+    }
 
     <label>
-      Contract adjustment (min)
+      Contract adjustment
+      <select
+        [ngModel]="contractualAdjustmentMode(period)"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="setContractualAdjustmentMode(period, $event)">
+        <option value="none">No adjustment</option>
+        <option value="absence">Use resolved absence duration</option>
+        <option value="manual">Manual override</option>
+      </select>
+    </label>
+
+    @if (contractualAdjustmentMode(period) === 'manual') {
+    <label>
+      Manual adjustment (min)
       <input
         type="number"
         min="0"
@@ -114,6 +148,15 @@
         })"
       >
     </label>
+    } @else {
+    <span class="resolved-duration">
+      @if (resolvedContractualAdjustment(period) !== null) {
+      {{ resolvedContractualAdjustment(period)! | duration }}
+      } @else {
+      Unresolved
+      }
+    </span>
+    }
 
     <button
       class="remove-slot"

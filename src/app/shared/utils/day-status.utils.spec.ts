@@ -68,4 +68,20 @@ describe('day status warnings', () => {
       }]
     }), today)).toBeNull();
   });
+
+  it('does not report an absent day as a missing entry', () => {
+    expect(getDayWarning(day({
+      date: '2026-12-09',
+      slots: [],
+      nonWorkingPeriods: [{
+        uuid: '123e4567-e89b-12d3-a456-426614174011',
+        type: 'SickLeave',
+        fullDay: true,
+        durationResolution: 'automatic',
+        durationMinutes: null,
+        contractualAdjustmentMode: 'none',
+        contractualAdjustmentMinutes: 0
+      }]
+    }), today)).toBeNull();
+  });
 });

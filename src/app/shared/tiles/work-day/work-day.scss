@@ -194,6 +194,11 @@
   }
 }
 
+.resolved-duration {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
 .period-icon {
   display: grid;
   place-items: center;

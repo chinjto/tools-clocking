@@ -19,6 +19,7 @@ import {
   parseDate
 } from '../../shared/utils/reporting-period.utils';
 import {
+  computeContractualAdjustment,
   computeNonWorkingDuration,
   computeProjectedDuration,
   computeTotalDuration
@@ -131,20 +132,14 @@ export function aggregateMonthlyReport(
       actualMinutes: computeTotalDuration(
         days.flatMap(day => day.slots.map(slot => slot.actual))
       ),
-      absenceMinutes: days.reduce(
-        (total, day) =>
-          total + computeNonWorkingDuration(
-            (day.nonWorkingPeriods ?? []).filter(
-              period => period.type !== 'Rest'
-            )
-          ),
-        0
-      ),
+      absenceMinutes: days.reduce((total, day) =>
+        total + computeNonWorkingDuration(day).resolvedMinutes,
+      0),
       scheduledMinutes: computeTotalDuration(
         days.flatMap(day => day.slots.map(slot => slot.scheduled))
       ),
       projectedMinutes: days.reduce(
-        (total, day) => total + computeProjectedDuration(day.slots),
+        (total, day) => total + computeProjectedDuration(day),
         0
       ),
       contractualMinutes: partial
@@ -156,22 +151,15 @@ export function aggregateMonthlyReport(
           workingDays
         )
         : week.weeklyContract,
-      contractualAdjustmentMinutes: days.reduce(
-        (total, day) =>
-          total + (day.nonWorkingPeriods ?? []).reduce(
-            (adjustment, period) =>
-              adjustment + period.contractualAdjustmentMinutes,
-            0
-          ),
-        0
-      ),
+      contractualAdjustmentMinutes: days.reduce((total, day) =>
+        total + computeContractualAdjustment(day).resolvedMinutes,
+      0),
       adjustedContractualMinutes: 0,
-      unresolvedAbsence: days.some(day =>
-        (day.nonWorkingPeriods ?? []).some(period =>
-          period.type !== 'Rest'
-          && period.durationMinutes === null
-        )
-      )
+      unresolvedAbsence: days.some(day => {
+        const absence = computeNonWorkingDuration(day);
+        const adjustment = computeContractualAdjustment(day);
+        return absence.unresolved || adjustment.unresolved;
+      })
     });
   }
 

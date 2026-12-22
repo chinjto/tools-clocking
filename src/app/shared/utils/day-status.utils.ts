@@ -1,4 +1,7 @@
 import {WorkDay} from '../../business/models/work-day';
+import {
+  computeUncoveredScheduledDuration
+} from './duration.utils';
 
 export type DayWarningType =
   | 'Missing entry'
@@ -9,13 +12,8 @@ function isPastDay(date: string, today: string): boolean {
   return date < today;
 }
 
-function hasResolvedNonWorkingPeriod(day: WorkDay): boolean {
-  return (day.nonWorkingPeriods ?? []).some(period =>
-    period.fullDay
-    || period.durationMinutes !== null
-    || !!period.timeSlot?.start
-    || !!period.timeSlot?.end
-  );
+function hasNonWorkingDeclaration(day: WorkDay): boolean {
+  return (day.nonWorkingPeriods?.length ?? 0) > 0;
 }
 
 function hasIncompleteActualClocking(day: WorkDay): boolean {
@@ -27,17 +25,12 @@ function hasIncompleteActualClocking(day: WorkDay): boolean {
 }
 
 function hasMissingScheduledClocking(day: WorkDay): boolean {
-  const resolvedByDeclaration = hasResolvedNonWorkingPeriod(day);
-
-  if (resolvedByDeclaration) {
-    return false;
-  }
-
   return day.slots.some(slot =>
     !slot.cancelled
     && !!slot.scheduled?.start
     && !!slot.scheduled?.end
     && !(slot.actual?.start && slot.actual?.end)
+    && computeUncoveredScheduledDuration(day, slot) > 0
   );
 }
 
@@ -71,7 +64,7 @@ export function getDayWarning(
 
   if (
     !hasAnyActualClocking(day)
-    && !hasResolvedNonWorkingPeriod(day)
+    && !hasNonWorkingDeclaration(day)
     && !hasCancelledScheduledSlot(day)
   ) {
     return 'Missing entry';

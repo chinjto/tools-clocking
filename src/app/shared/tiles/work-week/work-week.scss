@@ -238,6 +238,21 @@ tile-work-day {
 
 }
 
+.provisional-warning {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+  color: var(--color-warning);
+  font-size: 0.8rem;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
 @media (width < 1024px) {
   .week-projection {
     border-top: 1px solid var(--color-border);

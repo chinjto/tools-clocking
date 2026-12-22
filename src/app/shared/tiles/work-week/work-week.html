@@ -126,6 +126,14 @@
       </div>
     </div>
 
+    @if (weeklyUnresolved()) {
+    <p class="provisional-warning" role="status">
+      <svg lucideAlertTriangle aria-hidden="true"></svg>
+      Projection and balances are provisional because an absence duration
+      is unresolved.
+    </p>
+    }
+
     <div class="week-progress">
       <div
         class="progress-track"

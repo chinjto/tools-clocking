@@ -8,11 +8,16 @@ export type NonWorkingPeriodType =
   | 'PublicHoliday'
   | 'OtherAbsence';
 
+export type NonWorkingDurationResolution = 'automatic' | 'manual';
+export type ContractualAdjustmentMode = 'none' | 'absence' | 'manual';
+
 export interface NonWorkingPeriod {
   uuid: string;
   type: NonWorkingPeriodType;
   fullDay: boolean;
   timeSlot?: TimeSlot;
+  durationResolution?: NonWorkingDurationResolution;
   durationMinutes: number | null;
+  contractualAdjustmentMode?: ContractualAdjustmentMode;
   contractualAdjustmentMinutes: number;
 }

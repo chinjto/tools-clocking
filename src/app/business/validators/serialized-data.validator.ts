@@ -83,6 +83,17 @@ function isNonWorkingPeriod(value: unknown): boolean {
       value['durationMinutes'] === null
       || isDuration(value['durationMinutes'])
     )
+    && (
+      value['durationResolution'] === undefined
+      || value['durationResolution'] === 'automatic'
+      || value['durationResolution'] === 'manual'
+    )
+    && (
+      value['contractualAdjustmentMode'] === undefined
+      || value['contractualAdjustmentMode'] === 'none'
+      || value['contractualAdjustmentMode'] === 'absence'
+      || value['contractualAdjustmentMode'] === 'manual'
+    )
     && isDuration(value['contractualAdjustmentMinutes']);
 }
 

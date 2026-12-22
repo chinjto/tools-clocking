@@ -1,6 +1,7 @@
 import {Component, computed, ElementRef, input, model, output, signal, viewChildren} from '@angular/core';
 import {WorkDay} from '../../../business/models/work-day';
 import {
+  computeContractualAdjustment,
   computeNonWorkingDuration,
   computeProjectedDuration,
   computeTotalDuration
@@ -104,7 +105,7 @@ export class WorkWeekTile {
   protected readonly weeklyProjectedDuration = computed(() =>
     this.days().reduce(
       (total, day) =>
-        total + computeProjectedDuration(day.slots),
+        total + computeProjectedDuration(day),
       0
     )
   );
@@ -112,11 +113,7 @@ export class WorkWeekTile {
   protected readonly weeklyAbsenceDuration = computed(() =>
     this.days().reduce(
       (total, day) =>
-        total + computeNonWorkingDuration(
-          (day.nonWorkingPeriods ?? []).filter(
-            period => period.type !== 'Rest'
-          )
-        ),
+        total + computeNonWorkingDuration(day).resolvedMinutes,
       0
     )
   );
@@ -124,12 +121,15 @@ export class WorkWeekTile {
   protected readonly weeklyContractAdjustment = computed(() =>
     this.days().reduce(
       (total, day) =>
-        total + (day.nonWorkingPeriods ?? []).reduce(
-          (adjustment, period) =>
-            adjustment + period.contractualAdjustmentMinutes,
-          0
-        ),
+        total + computeContractualAdjustment(day).resolvedMinutes,
       0
+    )
+  );
+
+  protected readonly weeklyUnresolved = computed(() =>
+    this.days().some(day =>
+      computeNonWorkingDuration(day).unresolved
+      || computeContractualAdjustment(day).unresolved
     )
   );
 

@@ -1,6 +1,10 @@
 import {Component, computed, input, model} from '@angular/core';
 import {WorkSlot} from '../../../business/models/work-slot';
-import {computeTotalDuration} from '../../utils/duration.utils';
+import {
+  computeTotalDuration,
+  resolveContractualAdjustment,
+  resolveNonWorkingDuration
+} from '../../utils/duration.utils';
 import {DurationPipe} from '../../pipes/duration-pipe';
 import {WorkSlotTile} from '../work-slot/work-slot';
 import {WorkDay} from '../../../business/models/work-day';
@@ -94,12 +98,6 @@ export class WorkDayTile {
   );
 
   protected addNonWorkingPeriod(type: NonWorkingPeriodType): void {
-    const defaultDuration = type === 'Rest'
-      ? 0
-      : this.dailyScheduledDuration() > 0
-        ? this.dailyScheduledDuration()
-        : null;
-
     this.workDay.update(day => ({
       ...day,
       nonWorkingPeriods: [
@@ -108,7 +106,9 @@ export class WorkDayTile {
           uuid: crypto.randomUUID(),
           type,
           fullDay: true,
-          durationMinutes: defaultDuration,
+          durationResolution: 'automatic',
+          durationMinutes: null,
+          contractualAdjustmentMode: 'none',
           contractualAdjustmentMinutes: 0
         }
       ]
@@ -143,6 +143,52 @@ export class WorkDayTile {
 
   protected iconLabel(type: NonWorkingPeriodType): string {
     return NON_WORKING_PERIOD_ICONS[type]?.label ?? 'Non-working period';
+  }
+
+  protected resolvedDuration(period: NonWorkingPeriod): number | null {
+    return resolveNonWorkingDuration(this.workDay(), period);
+  }
+
+  protected durationResolution(period: NonWorkingPeriod):
+  'automatic' | 'manual' {
+    return period.durationResolution
+      ?? (period.durationMinutes === null ? 'automatic' : 'manual');
+  }
+
+  protected setDurationResolution(
+    period: NonWorkingPeriod,
+    resolution: 'automatic' | 'manual'
+  ): void {
+    this.updateNonWorkingPeriod(period.uuid, {
+      durationResolution: resolution,
+      durationMinutes: resolution === 'manual'
+        ? resolveNonWorkingDuration(this.workDay(), period)
+        : null
+    });
+  }
+
+  protected contractualAdjustmentMode(period: NonWorkingPeriod):
+  'none' | 'absence' | 'manual' {
+    return period.contractualAdjustmentMode
+      ?? (period.contractualAdjustmentMinutes > 0 ? 'manual' : 'none');
+  }
+
+  protected resolvedContractualAdjustment(
+    period: NonWorkingPeriod
+  ): number | null {
+    return resolveContractualAdjustment(this.workDay(), period);
+  }
+
+  protected setContractualAdjustmentMode(
+    period: NonWorkingPeriod,
+    mode: 'none' | 'absence' | 'manual'
+  ): void {
+    this.updateNonWorkingPeriod(period.uuid, {
+      contractualAdjustmentMode: mode,
+      contractualAdjustmentMinutes: mode === 'manual'
+        ? (resolveContractualAdjustment(this.workDay(), period) ?? 0)
+        : 0
+    });
   }
 
 }
