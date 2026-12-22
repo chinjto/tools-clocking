@@ -11,6 +11,7 @@ import {StorageService} from './storage';
 import {WorkWeekService} from './work-week';
 import {SettingsService} from './settings';
 import {ReportingConfigurationService} from './reporting-configuration';
+import {computeProjectedDuration} from '../../shared/utils/duration.utils';
 
 function week(
   start: string,
@@ -178,4 +179,268 @@ describe('monthly reporting', () => {
     expect(service.getReport(2026, 12).mode)
       .toBe('full-weeks-first-day');
   });
+
+  it('separates absence duration from contractual adjustments', () => {
+    const report = aggregateMonthlyReport(
+      [
+        week(
+          '2026-12-07',
+          2100,
+          [[
+            {
+              uuid: '123e4567-e89b-12d3-a456-426614174000',
+              scheduled: {start: '09:00', end: '17:00'},
+              cancelled: true
+            }
+          ]]
+        )
+      ].map(workWeek => ({
+        ...workWeek,
+        days: workWeek.days.map((day, index) =>
+          index === 0
+            ? {
+              ...day,
+              nonWorkingPeriods: [{
+                uuid: '123e4567-e89b-12d3-a456-426614174001',
+                type: 'PaidLeave',
+                fullDay: true,
+                durationMinutes: 480,
+                contractualAdjustmentMinutes: 120
+              }]
+            }
+            : day
+        )
+      })),
+      2026,
+      12,
+      'full-weeks-first-day',
+      [1, 2, 3, 4, 5],
+      configuration
+    );
+
+    expect(report.absenceMinutes).toBe(480);
+    expect(report.contractualAdjustmentMinutes).toBe(120);
+    expect(report.adjustedContractualMinutes).toBe(
+      report.contractualMinutes - 120
+    );
+    expect(report.projectedMinutes).toBe(0);
+    expect(report.weeks[0].unresolvedAbsence).toBeFalse();
+  });
+
+  it('matches weekly and monthly projections across a multi-day absence', () => {
+    const slot = (
+      index: number,
+      actual?: {start: string; end: string}
+    ) => ({
+      uuid: `123e4567-e89b-12d3-a456-4266141740${
+        index.toString(16).padStart(2, '0')
+      }`,
+      scheduled: {start: '09:00', end: '15:00'},
+      actual
+    });
+    const workWeek = week('2026-12-07', 1800, [
+      [slot(0, {start: '09:00', end: '12:00'})],
+      [slot(1, {start: '09:00', end: '17:00'})],
+      [slot(2)],
+      [slot(3)],
+      [slot(4)],
+      [],
+      []
+    ]);
+    const absenceDuration = [360, 360, 390];
+
+    workWeek.days = workWeek.days.map((day, index) =>
+      index < 2
+        ? day
+        : index < 5
+          ? {
+            ...day,
+            nonWorkingPeriods: [{
+              uuid: `123e4567-e89b-12d3-a456-4266141741${
+                index.toString().padStart(2, '0')
+              }`,
+              type: 'SickLeave',
+              fullDay: true,
+              durationResolution: 'manual',
+              durationMinutes: absenceDuration[index - 2],
+              contractualAdjustmentMode: 'absence',
+              contractualAdjustmentMinutes: 0
+            }]
+          }
+          : day
+    );
+
+    const report = aggregateMonthlyReport(
+      [workWeek],
+      2026,
+      12,
+      'calendar-month',
+      [1, 2, 3, 4, 5],
+      configuration
+    );
+    const weeklyTotals = {
+      scheduled: workWeek.days.reduce(
+        (total, day) => total + day.slots.reduce(
+          (duration, item) =>
+            duration + computeSlotDuration(item.scheduled),
+          0
+        ),
+        0
+      ),
+      projected: workWeek.days.reduce(
+        (total, day) => total + computeProjectedDuration(day),
+        0
+      )
+    };
+
+    expect(weeklyTotals.scheduled).toBe(1800);
+    expect(report.originalScheduledMinutes).toBe(weeklyTotals.scheduled);
+    expect(report.scheduledMinutes).toBe(weeklyTotals.scheduled);
+    expect(report.actualMinutes).toBe(660);
+    expect(report.absenceMinutes).toBe(1110);
+    expect(report.contractualAdjustmentMinutes).toBe(1110);
+    expect(report.adjustedContractualMinutes).toBe(690);
+    expect(report.projectedMinutes).toBe(660);
+    expect(weeklyTotals.projected).toBe(report.projectedMinutes);
+    expect(report.unresolvedAbsence).toBeFalse();
+  });
+
+  it('keeps unknown absence schedules provisional but resolves explicit rest', () => {
+    const unknown = week('2026-12-07', 2100);
+    unknown.days[0].nonWorkingPeriods = [{
+      uuid: '123e4567-e89b-12d3-a456-426614174010',
+      type: 'SickLeave',
+      fullDay: true,
+      durationResolution: 'automatic',
+      durationMinutes: null,
+      contractualAdjustmentMode: 'none',
+      contractualAdjustmentMinutes: 0
+    }];
+    unknown.days[1].nonWorkingPeriods = [
+      {
+        uuid: '123e4567-e89b-12d3-a456-426614174011',
+        type: 'Rest',
+        fullDay: true,
+        durationResolution: 'automatic',
+        durationMinutes: null,
+        contractualAdjustmentMode: 'none',
+        contractualAdjustmentMinutes: 0
+      },
+      {
+        uuid: '123e4567-e89b-12d3-a456-426614174012',
+        type: 'SickLeave',
+        fullDay: true,
+        durationResolution: 'automatic',
+        durationMinutes: null,
+        contractualAdjustmentMode: 'none',
+        contractualAdjustmentMinutes: 0
+      }
+    ];
+
+    const report = aggregateMonthlyReport(
+      [unknown],
+      2026,
+      12,
+      'full-weeks-first-day',
+      [1, 2, 3, 4, 5],
+      configuration
+    );
+
+    expect(report.absenceMinutes).toBe(0);
+    expect(report.unresolvedAbsence).toBeTrue();
+  });
+
+  it('keeps imported duplicate periods visible as unreliable without doubling totals', () => {
+    const workWeek = week('2026-12-07', 2100);
+    workWeek.days[0].nonWorkingPeriods = [
+      {
+        uuid: '123e4567-e89b-12d3-a456-426614174020',
+        type: 'SickLeave',
+        fullDay: true,
+        durationResolution: 'manual',
+        durationMinutes: 480,
+        contractualAdjustmentMode: 'absence',
+        contractualAdjustmentMinutes: 0
+      },
+      {
+        uuid: '123e4567-e89b-12d3-a456-426614174021',
+        type: 'SickLeave',
+        fullDay: true,
+        durationResolution: 'manual',
+        durationMinutes: 480,
+        contractualAdjustmentMode: 'absence',
+        contractualAdjustmentMinutes: 0
+      }
+    ];
+
+    const report = aggregateMonthlyReport(
+      [workWeek],
+      2026,
+      12,
+      'full-weeks-first-day',
+      [1, 2, 3, 4, 5],
+      configuration
+    );
+
+    expect(report.absenceMinutes).toBe(480);
+    expect(report.contractualAdjustmentMinutes).toBe(480);
+    expect(report.unresolvedAbsence).toBeTrue();
+  });
+
+  it('keeps a positive balance when an absence adjusts the contract', () => {
+    const workWeek = week('2026-12-07', 1800, [
+      [{
+        uuid: '123e4567-e89b-12d3-a456-426614174030',
+        scheduled: {start: '09:00', end: '17:00'},
+        actual: {start: '09:00', end: '17:30'}
+      }]
+    ]);
+    workWeek.days[1].nonWorkingPeriods = [{
+      uuid: '123e4567-e89b-12d3-a456-426614174031',
+      type: 'SickLeave',
+      fullDay: true,
+      durationResolution: 'manual',
+      durationMinutes: 600,
+      contractualAdjustmentMode: 'absence',
+      contractualAdjustmentMinutes: 0
+    }];
+    workWeek.days[2].slots = [{
+      uuid: '123e4567-e89b-12d3-a456-426614174032',
+      scheduled: {start: '09:00', end: '17:00'},
+      actual: {start: '09:00', end: '17:00'}
+    }];
+    workWeek.days[3].slots = [{
+      uuid: '123e4567-e89b-12d3-a456-426614174033',
+      actual: {start: '09:00', end: '14:00'}
+    }];
+
+    const report = aggregateMonthlyReport(
+      [workWeek],
+      2026,
+      12,
+      'full-weeks-first-day',
+      [1, 2, 3, 4, 5],
+      configuration
+    );
+
+    expect(report.actualMinutes).toBe(1290);
+    expect(report.absenceMinutes).toBe(600);
+    expect(report.adjustedContractualMinutes).toBe(1200);
+    expect(
+      report.actualMinutes - report.adjustedContractualMinutes
+    ).toBe(90);
+  });
 });
+
+function computeSlotDuration(
+  slot: {start: string; end: string} | undefined
+): number {
+  if (!slot) {
+    return 0;
+  }
+
+  const [startHours, startMinutes] = slot.start.split(':').map(Number);
+  const [endHours, endMinutes] = slot.end.split(':').map(Number);
+  return (endHours * 60 + endMinutes - startHours * 60 - startMinutes
+    + 1440) % 1440;
+}

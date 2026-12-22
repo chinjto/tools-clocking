@@ -274,6 +274,33 @@
     </small>
   </fieldset>
 
+  <fieldset class="absence-policies-field">
+    <legend>Default absence accounting</legend>
+    <small>
+      These rules apply only to newly created declarations.
+      Existing absence adjustments are never changed automatically.
+    </small>
+
+    @for (type of absenceTypes; track type.value) {
+    <label>
+      {{ type.label }}
+      <select
+        #policy
+        [value]="settings().absenceAdjustmentPolicies?.[type.value] ?? 'none'"
+        (change)="updateAbsencePolicy(type.value, $any(policy.value))">
+        <option value="none">No contract adjustment</option>
+        <option value="absence">Use resolved absence duration</option>
+        <option value="manual">Manual adjustment</option>
+      </select>
+    </label>
+    }
+
+    <small>
+      Regular rest periods never reduce the contractual duration.
+      These settings describe tracking rules, not payroll entitlement.
+    </small>
+  </fieldset>
+
   <section
     class="data-management"
     aria-labelledby="data-management-title"

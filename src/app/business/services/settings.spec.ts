@@ -36,7 +36,8 @@ describe('SettingsService', () => {
       clockingRounding: 'none',
       monthlyReportingMode: 'calendar-month',
       defaultWorkingDays: [1, 2, 3, 4, 5],
-      themePreference: 'system'
+      themePreference: 'system',
+      absenceAdjustmentPolicies: {}
     });
     expect(storage.get('settings')).toEqual(service.settings());
   });
@@ -59,5 +60,18 @@ describe('SettingsService', () => {
       .toEqual([1, 2, 3, 4, 5]);
     expect(reloaded.settings().themePreference)
       .toBe('system');
+  });
+
+  it('persists category absence adjustment policies', () => {
+    service.updateAbsenceAdjustmentPolicy('SickLeave', 'absence');
+    service.updateAbsenceAdjustmentPolicy('PaidLeave', 'manual');
+    TestBed.tick();
+
+    expect(storage.get('settings')).toEqual(jasmine.objectContaining({
+      absenceAdjustmentPolicies: {
+        SickLeave: 'absence',
+        PaidLeave: 'manual'
+      }
+    }));
   });
 });

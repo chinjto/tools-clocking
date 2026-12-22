@@ -8,19 +8,29 @@ export interface MonthlyWeekReport {
   effectiveStart: string;
   effectiveEnd: string;
   partial: boolean;
+  originalScheduledMinutes: number;
   actualMinutes: number;
+  absenceMinutes: number;
   scheduledMinutes: number;
   projectedMinutes: number;
   contractualMinutes: number;
+  contractualAdjustmentMinutes: number;
+  adjustedContractualMinutes: number;
+  unresolvedAbsence: boolean;
 }
 
 export interface MonthlyReport {
   period: ReportingPeriod;
   mode: MonthlyMode;
+  originalScheduledMinutes: number;
   actualMinutes: number;
+  absenceMinutes: number;
   scheduledMinutes: number;
   projectedMinutes: number;
   contractualMinutes: number;
+  contractualAdjustmentMinutes: number;
+  adjustedContractualMinutes: number;
+  unresolvedAbsence: boolean;
   weeks: MonthlyWeekReport[];
   warnings: MonthlyReportingWarning[];
 }

@@ -60,6 +60,7 @@ describe('DataManagementService', () => {
       clockingRounding: 'none',
       monthlyReportingMode: 'calendar-month',
       defaultWorkingDays: [1, 2, 3, 4, 5],
+      absenceAdjustmentPolicies: {},
       themePreference: 'system'
     });
     expect(weeks.getWeeks()).toEqual([]);
@@ -213,4 +214,24 @@ describe('DataManagementService', () => {
       );
     }
   );
+
+  it('exports and imports absence accounting policies', async () => {
+    settings.updateAbsenceAdjustmentPolicy('SickLeave', 'absence');
+    let blob: Blob | undefined;
+    spyOn(URL, 'createObjectURL').and.callFake(value => {
+      blob = value as Blob;
+      return 'blob:clocking-backup';
+    });
+    spyOn(HTMLAnchorElement.prototype, 'click');
+
+    service.exportData();
+    const backup = JSON.parse(await blob!.text());
+    expect(backup.settings.absenceAdjustmentPolicies)
+      .toEqual({SickLeave: 'absence'});
+
+    settings.updateAbsenceAdjustmentPolicy('SickLeave', 'none');
+    service.importData(backup, 'replace');
+    expect(settings.settings().absenceAdjustmentPolicies)
+      .toEqual({SickLeave: 'absence'});
+  });
 });

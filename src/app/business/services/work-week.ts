@@ -45,7 +45,8 @@ export class WorkWeekService {
       weeklyContract: this.settingsService.settings().weeklyWorkingMinutes,
       days: Array.from({length: 7}, (_, index) => ({
         date: formatDate(addDays(date, index)),
-        slots: []
+        slots: [],
+        nonWorkingPeriods: []
       }))
     };
   }
@@ -85,13 +86,17 @@ export class WorkWeekService {
           slots.push({
             uuid: existingSlot?.uuid ?? crypto.randomUUID(),
             scheduled,
-            actual
+            actual,
+            cancelled: scheduled
+              ? existingSlot?.cancelled ?? false
+              : false
           });
         }
 
         return {
           ...day,
-          slots
+          slots,
+          nonWorkingPeriods: day.nonWorkingPeriods ?? []
         };
       })
     };
@@ -170,7 +175,10 @@ export class WorkWeekService {
     )!;
 
     const availableSlot = day.slots.find(
-      slot => !slot.actual?.start && !slot.actual?.end
+      slot =>
+        !slot.cancelled
+        && !slot.actual?.start
+        && !slot.actual?.end
     );
 
     const updatedDay: WorkDay = {

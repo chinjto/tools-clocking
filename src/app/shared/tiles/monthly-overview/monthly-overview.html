@@ -54,28 +54,46 @@
     </div>
     <div class="metric">
       <span class="metric-label">Contract</span>
-      <strong>{{ report().contractualMinutes | duration }}</strong>
+      <strong>{{ report().adjustedContractualMinutes | duration }}</strong>
+      @if (report().contractualAdjustmentMinutes) {
+      <small class="metric-detail">
+        ({{ report().contractualMinutes | duration }})
+      </small>
+      }
     </div>
     <div class="metric">
-      <span class="metric-label">Worked balance</span>
-      <strong
-        [class.positive]="actualDifference() > 0"
-        [class.negative]="actualDifference() < 0">
-        {{ actualDifference() | duration:true }}
-      </strong>
-    </div>
-    <div class="metric">
-      <span class="metric-label">Projected total</span>
+      <span class="metric-label">Projected</span>
       <strong>{{ report().projectedMinutes | duration }}</strong>
     </div>
     <div class="metric">
-      <span class="metric-label">Projected balance</span>
+      <span class="metric-label">Balance</span>
       <strong
-        [class.positive]="projectedDifference() > 0"
-        [class.negative]="projectedDifference() < 0">
-        {{ projectedDifference() | duration:true }}
+        [class.positive]="!report().unresolvedAbsence && displayedDifference() > 0"
+        [class.negative]="!report().unresolvedAbsence && displayedDifference() < 0">
+        {{ displayedDifference() | duration:true }}
       </strong>
+      <small class="metric-detail">{{ isComplete() ? 'Final' : 'Projected' }}</small>
     </div>
+
+    @if (
+      report().absenceMinutes
+      || report().contractualAdjustmentMinutes
+      || report().unresolvedAbsence
+    ) {
+    <p class="secondary-information">
+      Absence: {{ report().absenceMinutes | duration }}
+      @if (report().unresolvedAbsence) { · Unresolved }
+      @if (report().contractualAdjustmentMinutes) {
+      · Contract adjustment: -{{ report().contractualAdjustmentMinutes | duration }}
+      }
+    </p>
+    }
+
+    @if (isIncomplete()) {
+    <p class="completeness-indicator" role="status">
+      Missing or incomplete clocking records
+    </p>
+    }
 
     <div class="month-progress">
       <div
@@ -84,7 +102,7 @@
         [attr.aria-label]="
           'Worked: ' + (report().actualMinutes | duration) +
           ', Projected: ' + (report().projectedMinutes | duration) +
-          ', Contract: ' + (report().contractualMinutes | duration)
+          ', Adjusted contract: ' + (report().adjustedContractualMinutes | duration)
         ">
         <div
           class="progress-projected"
@@ -108,6 +126,16 @@
     </div>
   </div>
 </header>
+
+@if (report().unresolvedAbsence) {
+<div class="coverage-warnings" role="status">
+  <p>
+    <svg lucideAlertTriangle aria-hidden="true"></svg>
+    Projection and balances are provisional because an absence duration
+    is unresolved.
+  </p>
+</div>
+}
 
 @if (report().warnings.length) {
 <div class="coverage-warnings" role="status">
@@ -141,24 +169,43 @@
       <span class="week-statistics">
         <span>Worked <strong>{{ week.actualMinutes | duration }}</strong></span>
         <span>Scheduled <strong>{{ week.scheduledMinutes | duration }}</strong></span>
-        <span>Contract <strong>{{ week.contractualMinutes | duration }}</strong></span>
+        <span>
+          Contract
+          <strong>{{ week.adjustedContractualMinutes | duration }}</strong>
+        </span>
         <span>Projected <strong>{{ week.projectedMinutes | duration }}</strong></span>
         <span class="balance">
-          Actual balance
+          Balance
           <strong
-            [class.positive]="week.actualMinutes > week.contractualMinutes"
-            [class.negative]="week.actualMinutes < week.contractualMinutes">
-            {{ week.actualMinutes - week.contractualMinutes | duration:true }}
+            [class.positive]="!week.unresolvedAbsence && weekBalance(week) > 0"
+            [class.negative]="!week.unresolvedAbsence && weekBalance(week) < 0">
+            {{ weekBalance(week) | duration:true }}
           </strong>
         </span>
+        @if (week.absenceMinutes || week.unresolvedAbsence) {
+        <span class="secondary">
+          Absence: {{ week.absenceMinutes | duration }}
+          @if (week.unresolvedAbsence) { · Unresolved }
+        </span>
+        }
+        @if (week.contractualAdjustmentMinutes) {
+        <span class="secondary">
+          Contract: {{ week.contractualMinutes | duration }}
+          · Adjustment: -{{ week.contractualAdjustmentMinutes | duration }}
+        </span>
+        }
+        @if (weekIncomplete(week)) {
+        <span class="secondary">
+          <svg lucideClockAlert aria-hidden="true"></svg>
+          Missing or incomplete clocking
+        </span>
+        }
+        @if (week.unresolvedAbsence) {
         <span class="balance">
-          Projected balance
-          <strong
-            [class.positive]="week.projectedMinutes > week.contractualMinutes"
-            [class.negative]="week.projectedMinutes < week.contractualMinutes">
-            {{ week.projectedMinutes - week.contractualMinutes | duration:true }}
-          </strong>
+          <svg lucideClockAlert aria-hidden="true"></svg>
+          <strong>Provisional — unresolved absence duration</strong>
         </span>
+        }
       </span>
     </button>
     }

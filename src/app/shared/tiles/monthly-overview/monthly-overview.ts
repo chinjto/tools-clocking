@@ -22,10 +22,12 @@ import {
   Weekday
 } from '../../../business/models/reporting-configuration';
 import {MonthlyWeekReport} from '../../../business/models/monthly-report';
+import {LucideAlertTriangle, LucideClockAlert} from '@lucide/angular';
+import {getDayWarning} from '../../utils/day-status.utils';
 
 @Component({
   selector: 'tile-monthly-overview',
-  imports: [DatePipe, DurationPipe],
+  imports: [DatePipe, DurationPipe, LucideAlertTriangle, LucideClockAlert],
   templateUrl: './monthly-overview.html',
   styleUrl: './monthly-overview.scss'
 })
@@ -79,17 +81,20 @@ export class MonthlyOverviewTile {
     this.report().weeks.filter(week => week.partial)
   );
   protected readonly actualDifference = computed(() =>
-    this.report().actualMinutes - this.report().contractualMinutes
+    this.report().actualMinutes - this.report().adjustedContractualMinutes
   );
   protected readonly projectedDifference = computed(() =>
-    this.report().projectedMinutes - this.report().contractualMinutes
+    this.report().projectedMinutes - this.report().adjustedContractualMinutes
+  );
+  protected readonly displayedDifference = computed(() =>
+    this.isComplete() ? this.actualDifference() : this.projectedDifference()
   );
   protected readonly progressScale = computed(() =>
     Math.max(
       1,
       this.report().actualMinutes,
       this.report().projectedMinutes,
-      this.report().contractualMinutes
+      this.report().adjustedContractualMinutes
     )
   );
   protected readonly actualProgressWidth = computed(() =>
@@ -99,12 +104,28 @@ export class MonthlyOverviewTile {
     this.report().projectedMinutes / this.progressScale() * 100
   );
   protected readonly contractProgressPosition = computed(() =>
-    this.report().contractualMinutes / this.progressScale() * 100
+    this.report().adjustedContractualMinutes / this.progressScale() * 100
   );
   protected readonly isCurrentMonth = computed(() => {
     const current = new Date();
     return current.getFullYear() === this.month().getFullYear()
       && current.getMonth() === this.month().getMonth();
+  });
+
+  protected readonly isComplete = computed(() => {
+    const today = new Date().toLocaleDateString('sv-SE');
+    return this.report().period.end < today
+      && !this.report().unresolvedAbsence
+      && !this.report().weeks.some(week =>
+        this.weekDays(week).some(day => !!getDayWarning(day, today))
+      );
+  });
+
+  protected readonly isIncomplete = computed(() => {
+    const today = new Date().toLocaleDateString('sv-SE');
+    return this.report().weeks.some(week =>
+      this.weekDays(week).some(day => !!getDayWarning(day, today))
+    );
   });
 
   protected openConfiguration(): void {
@@ -162,5 +183,30 @@ export class MonthlyOverviewTile {
 
   protected modeLabel(mode: MonthlyMode): string {
     return this.modeLabels[mode];
+  }
+
+  protected weekComplete(week: MonthlyWeekReport): boolean {
+    const today = new Date().toLocaleDateString('sv-SE');
+    return week.effectiveEnd < today
+      && !week.unresolvedAbsence
+      && !this.weekIncomplete(week);
+  }
+
+  protected weekIncomplete(week: MonthlyWeekReport): boolean {
+    const today = new Date().toLocaleDateString('sv-SE');
+    return this.weekDays(week).some(day => !!getDayWarning(day, today));
+  }
+
+  protected weekBalance(week: MonthlyWeekReport): number {
+    return this.weekComplete(week)
+      ? week.actualMinutes - week.adjustedContractualMinutes
+      : week.projectedMinutes - week.adjustedContractualMinutes;
+  }
+
+  private weekDays(week: MonthlyWeekReport) {
+    return week.week.days.filter(day =>
+      day.date >= week.effectiveStart
+      && day.date <= week.effectiveEnd
+    );
   }
 }

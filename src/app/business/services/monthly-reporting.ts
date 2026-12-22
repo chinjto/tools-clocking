@@ -19,9 +19,12 @@ import {
   parseDate
 } from '../../shared/utils/reporting-period.utils';
 import {
+  computeContractualAdjustment,
+  computeNonWorkingDuration,
   computeProjectedDuration,
   computeTotalDuration
 } from '../../shared/utils/duration.utils';
+import {getConflictingNonWorkingPeriodUuids} from '../../shared/utils/non-working-period.utils';
 
 function getISOWeekday(date: string): Weekday {
   return (parseDate(date).getDay() || 7) as Weekday;
@@ -124,14 +127,20 @@ export function aggregateMonthlyReport(
       effectiveStart,
       effectiveEnd,
       partial,
+      originalScheduledMinutes: computeTotalDuration(
+        days.flatMap(day => day.slots.map(slot => slot.scheduled))
+      ),
       actualMinutes: computeTotalDuration(
         days.flatMap(day => day.slots.map(slot => slot.actual))
       ),
+      absenceMinutes: days.reduce((total, day) =>
+        total + computeNonWorkingDuration(day).resolvedMinutes,
+      0),
       scheduledMinutes: computeTotalDuration(
         days.flatMap(day => day.slots.map(slot => slot.scheduled))
       ),
       projectedMinutes: days.reduce(
-        (total, day) => total + computeProjectedDuration(day.slots),
+        (total, day) => total + computeProjectedDuration(day),
         0
       ),
       contractualMinutes: partial
@@ -142,9 +151,27 @@ export function aggregateMonthlyReport(
           effectiveEnd,
           workingDays
         )
-        : week.weeklyContract
+        : week.weeklyContract,
+      contractualAdjustmentMinutes: days.reduce((total, day) =>
+        total + computeContractualAdjustment(day).resolvedMinutes,
+      0),
+      adjustedContractualMinutes: 0,
+      unresolvedAbsence: days.some(day => {
+        const absence = computeNonWorkingDuration(day);
+        const adjustment = computeContractualAdjustment(day);
+        return absence.unresolved
+          || adjustment.unresolved
+          || getConflictingNonWorkingPeriodUuids(day).size > 0;
+      })
     });
   }
+
+  reports.forEach(week => {
+    week.adjustedContractualMinutes = Math.max(
+      0,
+      week.contractualMinutes - week.contractualAdjustmentMinutes
+    );
+  });
 
   const previous = addMonths(year, month, -1);
   const next = addMonths(year, month, 1);
@@ -174,8 +201,16 @@ export function aggregateMonthlyReport(
     mode,
     weeks: reports,
     warnings,
+    originalScheduledMinutes: reports.reduce(
+      (total, week) => total + week.originalScheduledMinutes,
+      0
+    ),
     actualMinutes: reports.reduce(
       (total, week) => total + week.actualMinutes,
+      0
+    ),
+    absenceMinutes: reports.reduce(
+      (total, week) => total + week.absenceMinutes,
       0
     ),
     scheduledMinutes: reports.reduce(
@@ -189,7 +224,16 @@ export function aggregateMonthlyReport(
     contractualMinutes: reports.reduce(
       (total, week) => total + week.contractualMinutes,
       0
-    )
+    ),
+    contractualAdjustmentMinutes: reports.reduce(
+      (total, week) => total + week.contractualAdjustmentMinutes,
+      0
+    ),
+    adjustedContractualMinutes: reports.reduce(
+      (total, week) => total + week.adjustedContractualMinutes,
+      0
+    ),
+    unresolvedAbsence: reports.some(week => week.unresolvedAbsence)
   };
 }
 

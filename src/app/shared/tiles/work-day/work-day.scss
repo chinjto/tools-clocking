@@ -1,6 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: var(--spacing-md);
   min-width: 0;
 }
@@ -37,9 +38,10 @@
 .add-slot {
   width: 100%;
   min-height: 40px;
+  padding-inline: 6px;
 
-  margin-top: auto;
-  padding: var(--spacing-sm);
+  white-space: nowrap;
+  font-size: 0.8rem;
 
   background: transparent;
   color: var(--color-primary);
@@ -162,4 +164,207 @@
     color: var(--color-text-muted);
     font-weight: 400;
   }
+}
+
+.non-working-periods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.non-working-period {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+
+  padding: var(--spacing-xs);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+
+  &.conflicting {
+    border-color: var(--color-warning);
+    background: var(--color-warning-soft);
+  }
+}
+
+.period-summary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+
+  strong {
+    font-size: 0.825rem;
+  }
+
+  small {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.unresolved {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.period-icon {
+  display: grid;
+  place-items: center;
+
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-muted);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.period-buttons {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.period-action {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    border-color: var(--color-border);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+}
+
+.day-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-xs);
+  margin-top: auto;
+
+  &.single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.additional-absence {
+  align-self: flex-end;
+  margin-top: -2px;
+  padding: 4px;
+  color: var(--color-primary);
+  background: transparent;
+  border: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.period-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  margin: auto;
+  width: min(460px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: var(--spacing-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+
+  &::backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 45%);
+  }
+
+  h4 {
+    margin-bottom: var(--spacing-sm);
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: var(--spacing-xs);
+    font-size: 0.8rem;
+  }
+
+  input,
+  select {
+    min-height: 34px;
+    padding: 0 8px;
+    color: var(--color-text);
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  input[type='checkbox'] {
+    width: 16px;
+    min-height: 16px;
+    margin-right: 6px;
+    accent-color: var(--color-primary);
+  }
+
+  .checkbox-row {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.time-row,
+.duration-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-xs);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+
+  button {
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+  }
+
+  .save {
+    color: var(--color-surface);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+}
+
+.dialog-error {
+  margin-top: var(--spacing-xs);
+  padding: var(--spacing-xs);
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
 }

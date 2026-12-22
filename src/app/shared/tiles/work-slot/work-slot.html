@@ -35,9 +35,32 @@
         {{ scheduledDuration() | duration }}
       </span>
   }
+
+  @if (planningMode()) {
+  <label class="slot-cancelled">
+    <input
+      type="checkbox"
+      [checked]="slot().cancelled ?? false"
+      (change)="updateCancelled($any($event.target).checked)">
+    Cancelled
+  </label>
+  }
 </div>
 }
 
+@if (coveredBy() && !hasCompletedActual()) {
+<div class="covered-slot">
+  @switch (coveredBy()!.type) {
+  @case ('Rest') { <svg lucideBedSingle aria-hidden="true"></svg> }
+  @case ('PaidLeave') { <svg lucidePlaneTakeoff aria-hidden="true"></svg> }
+  @case ('SickLeave') { <svg lucideHeartPulse aria-hidden="true"></svg> }
+  @case ('UnpaidLeave') { <svg lucideCalendar aria-hidden="true"></svg> }
+  @case ('PublicHoliday') { <svg lucidePartyPopper aria-hidden="true"></svg> }
+  @default { <svg lucideInfo aria-hidden="true"></svg> }
+  }
+  <span>Covered by {{ coveringLabel().toLowerCase() }}</span>
+</div>
+} @else {
 <div class="actual-slot">
   <span class="slot-label">Actual</span>
 
@@ -75,3 +98,4 @@
     </span>
   }
 </div>
+}

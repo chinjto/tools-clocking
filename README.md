@@ -34,12 +34,15 @@ No account. No backend. No subscription.
 - Comparison between scheduled and actual working hours
 - Customizable weekly contractual working hours
 - Navigation through past and future weeks
+- Non-working periods (rest, leave and absences)
+- Scheduled slot cancellation without deleting planned hours
 
 ### Statistics
 
 - Daily working time
 - Weekly cumulative working time
 - Scheduled and actual working time
+- Absence duration and contractual adjustments
 - Projected weekly working time
 - Projected overtime or deficit
 - Visual progress towards contractual working hours
@@ -148,7 +151,7 @@ Screenshots are written to `e2e/screenshots/`.
 - [x] Data import and export
 - [ ] Monthly overview
 - [ ] Configurable monthly reporting periods
-- [ ] Absence and leave management
+- [x] Absence and leave management
 
 ## Feedback
 

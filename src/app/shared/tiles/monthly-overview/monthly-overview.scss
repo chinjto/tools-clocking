@@ -60,7 +60,7 @@
 
 .month-summary {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   padding: var(--spacing-md) var(--spacing-sm);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -70,14 +70,11 @@
 
 .metric {
   display: flex;
+  grid-column: span 2;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: 2px;
   padding: var(--spacing-xs);
-
-  &:nth-child(even) {
-    border-left: 1px solid var(--color-border);
-  }
 }
 
 .metric-label {
@@ -98,6 +95,34 @@
 
 .negative {
   color: var(--color-danger);
+}
+
+.metric + .metric {
+  border-left: 1px solid var(--color-border);
+}
+
+.metric:nth-child(n + 4) {
+  grid-column: span 3;
+  margin-top: var(--spacing-xs);
+  border-top: 1px solid var(--color-border);
+}
+
+.metric-detail {
+  color: var(--color-text-muted);
+  font-size: 0.65rem;
+}
+
+.secondary-information,
+.completeness-indicator {
+  grid-column: 1 / -1;
+  margin-top: var(--spacing-xs);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.completeness-indicator {
+  color: var(--color-warning);
 }
 
 .month-progress {
@@ -263,6 +288,15 @@
   strong.negative {
     color: var(--color-danger);
   }
+
+  .secondary {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-top: var(--spacing-xs);
+    border-top: 1px solid var(--color-border);
+  }
 }
 
 dialog {
@@ -359,16 +393,15 @@ fieldset {
   }
 
   .month-summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     min-width: 540px;
   }
 
-  .metric:nth-child(even) {
-    border-left: 0;
-  }
-
-  .metric:not(:nth-child(3n + 1)) {
-    border-left: 1px solid var(--color-border);
+  .metric,
+  .metric:nth-child(n + 4) {
+    grid-column: auto;
+    margin-top: 0;
+    border-top: 0;
   }
 
   .weeks {
